@@ -1,0 +1,47 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "mf/event-category-view",
+	"title": "MF Category View",
+	"icon": "category",
+	"category": "widgets",
+	"description": "Display events grouped by category.",
+	"keywords": [ "events", "category", "mf" ],
+	"editorScript": "file:./editor.js",
+	"editorStyle": "file:../style.css",
+	"viewScript": false,
+	"example": {
+		"attributes": { "period": "month", "category": "qa" }
+	},
+	"attributes": {
+		"category": {
+			"type": "string",
+			"default": ""
+		},
+		"period": {
+			"type": "string",
+			"default": "month"
+		},
+		"post_type": {
+			"type": "string",
+			"default": ""
+		},
+		"max_events": {
+			"type": "number",
+			"default": 10
+		},
+		"view_mode": {
+			"type": "string",
+			"default": "category"
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"align": [ "wide", "full" ],
+		"spacing": { "margin": true, "padding": true },
+		"color": { "background": true, "text": true },
+		"typography": { "fontSize": true, "lineHeight": true }
+	},
+	"textdomain": "mf-calendar"
+}

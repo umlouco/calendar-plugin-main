@@ -1,0 +1,47 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "mf/calendar",
+	"title": "MF Calendar",
+	"icon": "calendar-alt",
+	"category": "widgets",
+	"description": "Display events in a FullCalendar calendar view.",
+	"keywords": [ "calendar", "events", "mf" ],
+	"editorScript": "file:./editor.js",
+	"editorStyle": "file:../style.css",
+	"viewScript": false,
+	"example": {
+		"attributes": { "period": "month", "category": "qa" }
+	},
+	"attributes": {
+		"category": {
+			"type": "string",
+			"default": ""
+		},
+		"period": {
+			"type": "string",
+			"default": "week"
+		},
+		"post_type": {
+			"type": "string",
+			"default": ""
+		},
+		"max_events": {
+			"type": "number",
+			"default": 10
+		},
+		"view_mode": {
+			"type": "string",
+			"default": "calendar"
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"align": [ "wide", "full" ],
+		"spacing": { "margin": true, "padding": true },
+		"color": { "background": true, "text": true },
+		"typography": { "fontSize": true, "lineHeight": true }
+	},
+	"textdomain": "mf-calendar"
+}

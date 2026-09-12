@@ -1,0 +1,17 @@
+# Files excluded from the distributed plugin zip.
+
+.git
+.github
+.gitignore
+.gitattributes
+.distignore
+.wordpress-org
+.vscode
+.idea
+.DS_Store
+node_modules
+bin
+README.md
+*.zip
+*.log
+build

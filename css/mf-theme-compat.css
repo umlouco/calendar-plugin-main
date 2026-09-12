@@ -1,0 +1,308 @@
+/* ============================================================
+   MF Calendar – Theme Compatibility Layer
+   ============================================================
+   Low-specificity rules that normalise plugin styles across
+   Neve, Eloquent, WP Bakery, and generic WordPress themes.
+   Uses CSS custom properties that the plugin sets on :root
+   with fallbacks; themes can override them in their own CSS.
+   ============================================================ */
+
+/* ---------- CSS Custom Properties (defaults) ---------- */
+
+:root {
+	--mf-primary: #007cba;
+	--mf-accent:  #d63638;
+	--mf-text:    #1d2327;
+	--mf-bg:      #ffffff;
+}
+
+/* ---------- Calendar block (.mf-calendar-block / .mf-calendar) ---------- */
+
+.mf-calendar,
+.mf-calendar-block {
+	box-sizing: border-box;
+	max-width: 100%;
+	margin: 1.5em 0;
+	color: var(--mf-text, #1d2327);
+	background: var(--mf-bg, #ffffff);
+}
+
+.mf-calendar-block *,
+.mf-calendar-block *::before,
+.mf-calendar-block *::after {
+	box-sizing: inherit;
+}
+
+/* FullCalendar containers inside the block */
+.mf-calendar-block .fc {
+	color: var(--mf-text, #1d2327);
+	background: var(--mf-bg, #ffffff);
+}
+
+.mf-calendar-block .fc-toolbar-title {
+	color: var(--mf-text, #1d2327);
+}
+
+.mf-calendar-block .fc-button-primary {
+	background: var(--mf-primary, #007cba);
+	border-color: var(--mf-primary, #007cba);
+	color: #fff;
+}
+
+.mf-calendar-block .fc-button-primary:hover {
+	background: var(--mf-primary, #007cba);
+	opacity: 0.85;
+}
+
+.mf-calendar-block .fc-button-primary:disabled {
+	background: var(--mf-primary, #007cba);
+	opacity: 0.5;
+}
+
+.mf-calendar-block .fc-button-primary:not(:disabled).fc-button-active,
+.mf-calendar-block .fc-button-primary:not(:disabled):active {
+	background: var(--mf-primary, #007cba);
+	opacity: 0.75;
+}
+
+.mf-calendar-block .fc-daygrid-event {
+	background: var(--mf-primary, #007cba);
+	color: #fff;
+	border: none;
+	border-radius: 3px;
+	padding: 1px 4px;
+	font-size: 0.85em;
+}
+
+.mf-calendar-block .fc-daygrid-event:hover {
+	opacity: 0.85;
+}
+
+.mf-calendar-block .fc-day-today {
+	background: rgba(0, 124, 202, 0.06);
+}
+
+/* ---------- Event List block (.mf-events-list / .mf-event-list) ---------- */
+
+.mf-event-list,
+.mf-events-list {
+	box-sizing: border-box;
+	max-width: 100%;
+	margin: 1.5em 0;
+	color: var(--mf-text, #1d2327);
+	background: var(--mf-bg, #ffffff);
+}
+
+.mf-events-list *,
+.mf-events-list *::before,
+.mf-events-list *::after {
+	box-sizing: inherit;
+}
+
+.mf-events-list .mf-events-list-date-heading {
+	color: var(--mf-text, #1d2327);
+}
+
+.mf-events-list .mf-events-list-item {
+	background: var(--mf-bg, #ffffff);
+	border: 1px solid #e0e0e0;
+	border-radius: 4px;
+}
+
+.mf-events-list .mf-events-list-item-title a {
+	color: var(--mf-text, #1d2327);
+}
+
+.mf-events-list .mf-events-list-item-title a:hover {
+	color: var(--mf-primary, #007cba);
+}
+
+.mf-events-list .mf-events-list-item.fully-booked {
+	border-left: 3px solid var(--mf-accent, #d63638);
+}
+
+.mf-events-list .mf-events-list-item-badge.fully-booked {
+	background: var(--mf-accent, #d63638);
+	color: #fff;
+}
+
+/* ---------- Timeline block (.mf-timeline) ---------- */
+
+.mf-timeline {
+	box-sizing: border-box;
+	max-width: 100%;
+	margin: 1.5em 0;
+	color: var(--mf-text, #1d2327);
+	background: var(--mf-bg, #ffffff);
+}
+
+.mf-timeline *,
+.mf-timeline *::before,
+.mf-timeline *::after {
+	box-sizing: inherit;
+}
+
+.mf-timeline .mf-timeline-card {
+	background: var(--mf-bg, #ffffff);
+	border: 1px solid #e0e0e0;
+	border-radius: 8px;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.mf-timeline .mf-timeline-card-date {
+	background: #f7f9fc;
+	border-bottom: 1px solid #eee;
+}
+
+.mf-timeline .mf-timeline-card-day {
+	color: var(--mf-text, #1d2327);
+}
+
+.mf-timeline .mf-timeline-card-month {
+	color: var(--mf-primary, #007cba);
+}
+
+.mf-timeline .mf-timeline-card-title a {
+	color: var(--mf-text, #1d2327);
+}
+
+.mf-timeline .mf-timeline-card-title a:hover {
+	color: var(--mf-primary, #007cba);
+}
+
+.mf-timeline .mf-timeline-card-book {
+	background: var(--mf-primary, #007cba);
+	color: #fff;
+}
+
+.mf-timeline .mf-timeline-card-book:hover {
+	background: var(--mf-primary, #007cba);
+	opacity: 0.85;
+	color: #fff;
+}
+
+.mf-timeline .mf-timeline-card.fully-booked {
+	border-color: var(--mf-accent, #d63638);
+}
+
+.mf-timeline .mf-timeline-card-badge.fully-booked {
+	background: var(--mf-accent, #d63638);
+	color: #fff;
+}
+
+.mf-timeline-track {
+	scrollbar-color: var(--mf-primary, #007cba) #e0e0e0;
+}
+
+.mf-timeline-track::-webkit-scrollbar-thumb {
+	background: var(--mf-primary, #007cba);
+}
+
+.mf-timeline-track::-webkit-scrollbar-thumb:hover {
+	background: var(--mf-primary, #007cba);
+	opacity: 0.7;
+}
+
+/* ---------- Event card (shared across blocks) ---------- */
+
+.mf-event-card {
+	box-sizing: border-box;
+	color: var(--mf-text, #1d2327);
+	background: var(--mf-bg, #ffffff);
+	border: 1px solid #e0e0e0;
+	border-radius: 4px;
+}
+
+.mf-event-card *,
+.mf-event-card *::before,
+.mf-event-card *::after {
+	box-sizing: inherit;
+}
+
+.mf-event-card.fully-booked {
+	border-color: var(--mf-accent, #d63638);
+}
+
+/* ---------- Category View block (.mf-category-view-block) ---------- */
+
+.mf-category-view-block {
+	box-sizing: border-box;
+	max-width: 100%;
+	margin: 1.5em 0;
+	color: var(--mf-text, #1d2327);
+	background: var(--mf-bg, #ffffff);
+}
+
+.mf-category-view-block *,
+.mf-category-view-block *::before,
+.mf-category-view-block *::after {
+	box-sizing: inherit;
+}
+
+.mf-category-view-block .mf-toggle-btn.active {
+	background: var(--mf-primary, #007cba);
+	border-color: var(--mf-primary, #007cba);
+	color: #fff;
+}
+
+.mf-category-view-block .mf-toggle-btn:focus {
+	outline-color: var(--mf-primary, #007cba);
+}
+
+.mf-category-view-block .mf-category-view-select {
+	border-color: #ccc;
+}
+
+/* ---------- Fully-booked markers ---------- */
+
+.mf-fc-event-fully-booked {
+	border-left: 4px solid var(--mf-accent, #d63638) !important;
+}
+
+/* ---------- Utility: responsive images in plugin blocks ---------- */
+
+.mf-calendar-block img,
+.mf-events-list img,
+.mf-timeline img,
+.mf-category-view-block img {
+	max-width: 100%;
+	height: auto;
+}
+
+/* ---------- Utility: no list-style inside plugin containers ---------- */
+
+.mf-calendar-block ul,
+.mf-calendar-block ol,
+.mf-events-list ul,
+.mf-events-list ol,
+.mf-timeline ul,
+.mf-timeline ol,
+.mf-category-view-block ul,
+.mf-category-view-block ol {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+/* ---------- Neve theme overrides ---------- */
+
+.theme-neve .mf-events-list-item {
+	border: 1px solid #e0e0e0;
+	box-shadow: none;
+}
+
+.theme-neve .mf-timeline-card {
+	border: 1px solid #e0e0e0;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+/* ---------- Twenty Twenty-Five / generic theme overrides ---------- */
+
+.mf-events-list-item h4,
+.mf-events-list-item h3 {
+	margin: 0 0 0.25em;
+}
+
+.mf-timeline-card h3 {
+	margin: 0;
+}

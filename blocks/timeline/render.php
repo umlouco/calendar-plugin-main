@@ -1,0 +1,174 @@
+<?php
+/**
+ * Render callback template for the MF Timeline / Booking View block.
+ *
+ * Queries events via getPosts() and outputs a horizontal scrollable
+ * timeline of event cards.  Each card shows the date/time, available
+ * and total slots, and a "Book Now" button linked to the associated
+ * CF7 form.
+ *
+ * @package MfCalendar
+ *
+ * @var array $attributes Block attributes (category, period, post_type, max_events).
+ */
+
+namespace MfCalendar;
+
+defined( 'ABSPATH' ) || exit;
+
+/** @var string Path to the main plugin file. */
+$plugin_file = dirname(__FILE__, 3) . '/mfcalendar.php';
+
+// Enqueue the frontend stylesheet for this block.
+wp_enqueue_style(
+	'mf-timeline',
+	plugins_url('css/mf-timeline.css', $plugin_file),
+	[],
+	MF_CALENDAR_VERSION
+);
+
+// Enqueue the view script.
+wp_enqueue_script(
+	'mf-timeline-block-view',
+	plugins_url('blocks/timeline/view.js', $plugin_file),
+	[],
+	MF_CALENDAR_VERSION,
+	true
+);
+
+// -- Query parameters --
+$category  = $attributes['category'] ?? '';
+$period    = $attributes['period'] ?? 'year';
+$post_type = $attributes['post_type'] ?? '';
+$max       = (int) ($attributes['max_events'] ?? 20);
+
+// Fetch posts from the shared helper.
+$posts = \MfCalendar\getPosts('', '', $period, $post_type, $category);
+
+// Apply max_events limit client-side is trickier; trim now.
+if ($max > 0 && count($posts) > $max) {
+	$posts = array_slice($posts, 0, $max);
+}
+
+// Unique id for this block instance.
+$html_id = wp_unique_id('mf-timeline-block-');
+$wrapper_attributes = get_block_wrapper_attributes([
+	'id'             => $html_id,
+	'class'          => 'mf-timeline',
+	'role'           => 'region',
+	'aria-label'     => __('Event Timeline', 'mf-calendar'),
+	'data-category'  => (string) $category,
+	'data-period'    => (string) $period,
+	'data-post-type' => (string) $post_type,
+]);
+
+// Pass rest URL and attributes to the view script.
+wp_localize_script(
+	'mf-timeline-block-view',
+	'mfTimelineBlock',
+	[
+		'restUrl'  => esc_url_raw(rest_url('mf-calendar/v1/events')),
+			'nonce'    => wp_create_nonce('wp_rest'),
+		'category' => esc_attr($category),
+		'period'   => esc_attr($period),
+		'postType' => esc_attr($post_type),
+	]
+);
+?>
+<div <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> >
+	<div class="mf-timeline-track">
+		<?php if ( ! empty( $posts ) ) : ?>
+			<?php foreach ( $posts as $p ) :
+				$d = new \DateTime();
+					$start_timestamp = event_date_to_timestamp( $p['start_date'] );
+					if ( null === $start_timestamp ) continue;
+					$d->setTimestamp( $start_timestamp );
+
+				// Retrieve slot / booking meta.
+				$max_attendees = (int) get_post_meta( $p['ID'], '_mf_event_max_attendees', true );
+				$cf7_form_id   = (int) get_post_meta( $p['ID'], '_mf_event_cf7_form_id', true );
+
+				// Real booking count from CF7 submissions.
+				$total_slots     = $max_attendees > 0 ? $max_attendees : 0;
+				$booked          = (int) get_post_meta( $p['ID'], '_mf_event_booked_count', true );
+				$available_slots = $total_slots > 0 ? max( 0, $total_slots - $booked ) : 0;
+
+				$event_url  = get_permalink( $p['ID'] );
+				$cf7_url    = $cf7_form_id > 0
+					? add_query_arg( 'cf7_id', $cf7_form_id, $event_url )
+					: $event_url;
+			?>
+				<?php $is_full = is_event_full( $p['ID'] ); ?>
+				<article
+					aria-label="<?php echo esc_attr( $p['post_title'] . ' - ' . $d->format( get_option( 'date_format', 'F j, Y' ) ) ); ?>"
+					class="mf-timeline-card<?php echo $is_full ? ' fully-booked' : ''; ?>"
+					data-event-id="<?php echo esc_attr( $p['ID'] ); ?>"
+					data-available-slots="<?php echo esc_attr( $available_slots ); ?>"
+					data-total-slots="<?php echo esc_attr( $total_slots ); ?>"
+					data-cf7-form-id="<?php echo esc_attr( $cf7_form_id ); ?>"
+				>
+					<time class="mf-timeline-card-date" datetime="<?php echo esc_attr( $d->format( 'Y-m-d' ) ); ?>">
+						<span class="mf-timeline-card-day"><?php echo esc_html( $d->format( 'd' ) ); ?></span>
+						<span class="mf-timeline-card-month"><?php echo esc_html( $d->format( 'M' ) ); ?></span>
+						<span class="mf-timeline-card-weekday"><?php echo esc_html( $d->format( 'D' ) ); ?></span>
+					</time>
+
+					<div class="mf-timeline-card-body">
+						<h3 class="mf-timeline-card-title">
+							<a href="<?php echo esc_url( $event_url ); ?>">
+								<?php echo esc_html( $p['post_title'] ); ?>
+							</a>
+						</h3>
+
+						<div class="mf-timeline-card-time">
+							<time datetime="<?php echo esc_attr( $d->format( 'H:i' ) ); ?>">
+								<?php echo esc_html( $d->format( get_option( 'time_format', 'H:i' ) ) ); ?>
+							</time>
+						</div>
+
+						<div class="mf-timeline-card-slots">
+							<?php if ( $total_slots > 0 ) : ?>
+								<span class="mf-timeline-card-slots-available">
+									<?php echo esc_html( $available_slots ); ?>
+								</span>
+								<span class="mf-timeline-card-slots-sep">/</span>
+								<span class="mf-timeline-card-slots-total">
+									<?php echo esc_html( $total_slots ); ?>
+								</span>
+								<span class="mf-timeline-card-slots-label">
+									<?php esc_html_e( 'available', 'mf-calendar' ); ?>
+								</span>
+							<?php else : ?>
+								<span class="mf-timeline-card-slots-unlimited">
+									<?php esc_html_e( 'No limit', 'mf-calendar' ); ?>
+								</span>
+							<?php endif; ?>
+						</div>
+
+						<?php if ( $is_full ) : ?>
+							<span class="mf-timeline-card-badge fully-booked"><?php esc_html_e( 'Fully Booked', 'mf-calendar' ); ?></span>
+						<?php endif; ?>
+
+						<?php if ( $cf7_form_id > 0 && ! $is_full ) : ?>
+							<a
+								href="<?php echo esc_url( $cf7_url ); ?>"
+								class="mf-timeline-card-book"
+								data-event-id="<?php echo esc_attr( $p['ID'] ); ?>"
+								data-cf7-id="<?php echo esc_attr( $cf7_form_id ); ?>"
+							>
+								<?php esc_html_e( 'Book Now', 'mf-calendar' ); ?>
+							</a>
+						<?php elseif ( $is_full ) : ?>
+							<span class="mf-timeline-card-book mf-timeline-card-book--disabled"><?php esc_html_e( 'Fully Booked', 'mf-calendar' ); ?></span>
+						<?php endif; ?>
+					</div>
+				</article>
+			<?php endforeach; ?>
+		<?php else : ?>
+			<div class="mf-timeline-empty">
+				<p><?php esc_html_e( 'No upcoming events found.', 'mf-calendar' ); ?></p>
+			</div>
+		<?php endif; ?>
+	</div>
+</div>
+<?php
