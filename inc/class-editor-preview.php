@@ -1,6 +1,6 @@
 <?php
 
-namespace MfCalendar;
+namespace LicinioEventCalendar;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,7 +20,7 @@ class EditorPreview {
 	public static function is_request(): bool {
 		// Read-only flag added by the blocks' ServerSideRender request. The core
 		// block-renderer endpoint already requires an authenticated editor.
-		return defined('REST_REQUEST') && REST_REQUEST && !empty($_GET['mf_editor_preview']); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return defined('REST_REQUEST') && REST_REQUEST && !empty($_GET['licinio_editor_preview']); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	}
 
 	/**
@@ -45,7 +45,7 @@ class EditorPreview {
 	 * Resolve real events using the same query path as the frontend blocks.
 	 */
 	private static function events(array $attributes, string $period, int $limit): array {
-		$posts = getPosts(
+		$posts = get_event_posts(
 			'',
 			'',
 			$period,
@@ -83,27 +83,27 @@ class EditorPreview {
 		$timezone = wp_timezone();
 		$month = new \DateTimeImmutable('first day of this month', $timezone);
 		$grid_start = $month->modify('sunday this week');
-		$labels = [__('Sun', 'mf-calendar'), __('Mon', 'mf-calendar'), __('Tue', 'mf-calendar'), __('Wed', 'mf-calendar'), __('Thu', 'mf-calendar'), __('Fri', 'mf-calendar'), __('Sat', 'mf-calendar')];
+		$labels = [__('Sun', 'licinio-event-calendar'), __('Mon', 'licinio-event-calendar'), __('Tue', 'licinio-event-calendar'), __('Wed', 'licinio-event-calendar'), __('Thu', 'licinio-event-calendar'), __('Fri', 'licinio-event-calendar'), __('Sat', 'licinio-event-calendar')];
 		$by_day = [];
 		foreach ($events as $event) {
 			$key = wp_date('Y-m-d', $event['timestamp'], $timezone);
 			$by_day[$key][] = $event;
 		}
 
-		$html = '<div class="mf-editor-server-preview mf-editor-server-preview--calendar">';
-		$html .= '<div class="mf-editor-server-preview__heading"><strong>' . esc_html__('MF Calendar', 'mf-calendar') . '</strong><span>' . esc_html__('Live event preview', 'mf-calendar') . '</span></div>';
-		$html .= '<div class="mf-editor-server-preview__toolbar"><button type="button" disabled>&lsaquo;</button><button type="button" disabled>&rsaquo;</button><strong>' . esc_html(wp_date('F Y', $month->getTimestamp(), $timezone)) . '</strong><button type="button" disabled>' . esc_html__('Month', 'mf-calendar') . '</button><button type="button" disabled>' . esc_html__('Week', 'mf-calendar') . '</button><button type="button" disabled>' . esc_html__('List', 'mf-calendar') . '</button></div>';
-		$html .= '<div class="mf-editor-server-preview__calendar-grid">';
+		$html = '<div class="licinio-editor-server-preview licinio-editor-server-preview--calendar">';
+		$html .= '<div class="licinio-editor-server-preview__heading"><strong>' . esc_html__('Licinio Event Calendar', 'licinio-event-calendar') . '</strong><span>' . esc_html__('Live event preview', 'licinio-event-calendar') . '</span></div>';
+		$html .= '<div class="licinio-editor-server-preview__toolbar"><button type="button" disabled>&lsaquo;</button><button type="button" disabled>&rsaquo;</button><strong>' . esc_html(wp_date('F Y', $month->getTimestamp(), $timezone)) . '</strong><button type="button" disabled>' . esc_html__('Month', 'licinio-event-calendar') . '</button><button type="button" disabled>' . esc_html__('Week', 'licinio-event-calendar') . '</button><button type="button" disabled>' . esc_html__('List', 'licinio-event-calendar') . '</button></div>';
+		$html .= '<div class="licinio-editor-server-preview__calendar-grid">';
 		foreach ($labels as $label) {
-			$html .= '<div class="mf-editor-server-preview__weekday">' . esc_html($label) . '</div>';
+			$html .= '<div class="licinio-editor-server-preview__weekday">' . esc_html($label) . '</div>';
 		}
 		for ($day = 0; $day < 42; $day++) {
 			$date = $grid_start->modify('+' . $day . ' days');
 			$key = $date->format('Y-m-d');
 			$muted = $date->format('m') !== $month->format('m') ? ' is-muted' : '';
-			$html .= '<div class="mf-editor-server-preview__day' . esc_attr($muted) . '"><span>' . esc_html($date->format('j')) . '</span>';
+			$html .= '<div class="licinio-editor-server-preview__day' . esc_attr($muted) . '"><span>' . esc_html($date->format('j')) . '</span>';
 			foreach ($by_day[$key] ?? [] as $event) {
-				$html .= '<a class="mf-editor-server-preview__event" href="' . esc_url($event['url']) . '">' . esc_html($event['title']) . '</a>';
+				$html .= '<a class="licinio-editor-server-preview__event" href="' . esc_url($event['url']) . '">' . esc_html($event['title']) . '</a>';
 			}
 			$html .= '</div>';
 		}
@@ -117,13 +117,13 @@ class EditorPreview {
 	 */
 	private static function event_list(array $attributes): string {
 		$events = self::events($attributes, (string) ($attributes['period'] ?? 'month'), (int) ($attributes['limit'] ?? 10));
-		$html = '<div class="mf-editor-server-preview mf-editor-server-preview--list"><div class="mf-editor-server-preview__heading"><strong>' . esc_html__('MF Event List', 'mf-calendar') . '</strong><span>' . esc_html__('Live event preview', 'mf-calendar') . '</span></div>';
+		$html = '<div class="licinio-editor-server-preview licinio-editor-server-preview--list"><div class="licinio-editor-server-preview__heading"><strong>' . esc_html__('Licinio Event List', 'licinio-event-calendar') . '</strong><span>' . esc_html__('Live event preview', 'licinio-event-calendar') . '</span></div>';
 		if (!$events) {
-			return $html . '<p>' . esc_html__('No upcoming events found.', 'mf-calendar') . '</p></div>';
+			return $html . '<p>' . esc_html__('No upcoming events found.', 'licinio-event-calendar') . '</p></div>';
 		}
 		foreach ($events as $event) {
 			$label = wp_date(get_option('date_format', 'F j, Y'), $event['timestamp'], wp_timezone());
-			$html .= '<article class="mf-editor-server-preview__event-card"><time>' . esc_html($label) . '</time><a href="' . esc_url($event['url']) . '">' . esc_html($event['title']) . '</a>' . ($event['full'] ? '<span class="mf-editor-server-preview__badge">' . esc_html__('Fully Booked', 'mf-calendar') . '</span>' : '') . '</article>';
+			$html .= '<article class="licinio-editor-server-preview__event-card"><time>' . esc_html($label) . '</time><a href="' . esc_url($event['url']) . '">' . esc_html($event['title']) . '</a>' . ($event['full'] ? '<span class="licinio-editor-server-preview__badge">' . esc_html__('Fully Booked', 'licinio-event-calendar') . '</span>' : '') . '</article>';
 		}
 		return $html . '</div>';
 	}
@@ -133,8 +133,8 @@ class EditorPreview {
 	 */
 	private static function category_view(array $attributes): string {
 		$category = (string) ($attributes['category'] ?? '');
-		$select = '<select disabled><option>' . esc_html($category ?: __('All categories', 'mf-calendar')) . '</option></select>';
-		return '<div class="mf-editor-server-preview mf-editor-server-preview--category"><div class="mf-editor-server-preview__controls">' . $select . '<button type="button" disabled>' . esc_html__('Calendar', 'mf-calendar') . '</button><button type="button" disabled>' . esc_html__('List', 'mf-calendar') . '</button></div>' . self::calendar($attributes) . '</div>';
+		$select = '<select disabled><option>' . esc_html($category ?: __('All categories', 'licinio-event-calendar')) . '</option></select>';
+		return '<div class="licinio-editor-server-preview licinio-editor-server-preview--category"><div class="licinio-editor-server-preview__controls">' . $select . '<button type="button" disabled>' . esc_html__('Calendar', 'licinio-event-calendar') . '</button><button type="button" disabled>' . esc_html__('List', 'licinio-event-calendar') . '</button></div>' . self::calendar($attributes) . '</div>';
 	}
 
 	/**
@@ -142,9 +142,9 @@ class EditorPreview {
 	 */
 	private static function timeline(array $attributes): string {
 		$events = self::events($attributes, (string) ($attributes['period'] ?? 'year'), (int) ($attributes['max_events'] ?? 20));
-		$html = '<div class="mf-editor-server-preview mf-editor-server-preview--timeline"><div class="mf-editor-server-preview__heading"><strong>' . esc_html__('MF Timeline', 'mf-calendar') . '</strong><span>' . esc_html__('Live event preview', 'mf-calendar') . '</span></div><div class="mf-editor-server-preview__timeline">';
+		$html = '<div class="licinio-editor-server-preview licinio-editor-server-preview--timeline"><div class="licinio-editor-server-preview__heading"><strong>' . esc_html__('Licinio Timeline', 'licinio-event-calendar') . '</strong><span>' . esc_html__('Live event preview', 'licinio-event-calendar') . '</span></div><div class="licinio-editor-server-preview__timeline">';
 		foreach ($events as $event) {
-			$html .= '<article class="mf-editor-server-preview__timeline-card"><time>' . esc_html(wp_date('d M Y', $event['timestamp'], wp_timezone())) . '</time><a href="' . esc_url($event['url']) . '">' . esc_html($event['title']) . '</a>' . ($event['full'] ? '<span class="mf-editor-server-preview__badge">' . esc_html__('Fully Booked', 'mf-calendar') . '</span>' : '') . '</article>';
+			$html .= '<article class="licinio-editor-server-preview__timeline-card"><time>' . esc_html(wp_date('d M Y', $event['timestamp'], wp_timezone())) . '</time><a href="' . esc_url($event['url']) . '">' . esc_html($event['title']) . '</a>' . ($event['full'] ? '<span class="licinio-editor-server-preview__badge">' . esc_html__('Fully Booked', 'licinio-event-calendar') . '</span>' : '') . '</article>';
 		}
 		return $html . '</div></div>';
 	}

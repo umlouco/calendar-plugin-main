@@ -1,12 +1,12 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "mf/calendar",
-	"title": "MF Calendar",
+	"name": "licinio/calendar",
+	"title": "Licinio Event Calendar",
 	"icon": "calendar-alt",
 	"category": "widgets",
 	"description": "Display events in a FullCalendar calendar view.",
-	"keywords": [ "calendar", "events", "mf" ],
+	"keywords": [ "calendar", "events", "licinio" ],
 	"editorScript": "file:./editor.js",
 	"editorStyle": "file:../style.css",
 	"viewScript": false,
@@ -43,5 +43,5 @@
 		"color": { "background": true, "text": true },
 		"typography": { "fontSize": true, "lineHeight": true }
 	},
-	"textdomain": "mf-calendar"
+	"textdomain": "licinio-event-calendar"
 }

@@ -1,7 +1,7 @@
 /**
- * MF Category View – Block Editor Script
+ * Licinio Category View – Block Editor Script
  *
- * Registers the 'mf/event-category-view' block with a server-rendered
+ * Registers the 'licinio/event-category-view' block with a server-rendered
  * editor preview. The block is dynamic and renders server-side.
  */
 (function (wp) {
@@ -18,21 +18,21 @@
 	var ServerSideRender  = wp.serverSideRender;
 	var useBlockProps     = wp.blockEditor.useBlockProps;
 
-	registerBlockType('mf/event-category-view', {
+	registerBlockType('licinio/event-category-view', {
 		icon: 'category',
 		edit: function (props) {
 			var attributes = props.attributes;
 			var setAttributes = props.setAttributes;
 			return el('div', useBlockProps(),
 				el(InspectorControls, null,
-					el(PanelBody, { title: __('Category View Settings', 'mf-calendar') },
+					el(PanelBody, { title: __('Category View Settings', 'licinio-event-calendar') },
 						el(TextControl, {
-							label: __('Category (term slug)', 'mf-calendar'),
+							label: __('Category (term slug)', 'licinio-event-calendar'),
 							value: attributes.category,
 							onChange: function (value) { setAttributes({ category: value }); }
 						}),
 						el(SelectControl, {
-							label: __('Period', 'mf-calendar'),
+							label: __('Period', 'licinio-event-calendar'),
 							value: attributes.period,
 							options: [
 								{ label: 'Day', value: 'day' },
@@ -43,12 +43,12 @@
 							onChange: function (value) { setAttributes({ period: value }); }
 						}),
 						el(TextControl, {
-							label: __('Post Type (comma-separated slugs)', 'mf-calendar'),
+							label: __('Post Type (comma-separated slugs)', 'licinio-event-calendar'),
 							value: attributes.post_type,
 							onChange: function (value) { setAttributes({ post_type: value }); }
 						}),
 						el(RangeControl, {
-							label: __('Max events', 'mf-calendar'),
+							label: __('Max events', 'licinio-event-calendar'),
 							value: attributes.max_events || 10,
 							min: 1,
 							max: 100,
@@ -57,9 +57,9 @@
 					)
 				),
 				el(ServerSideRender, {
-					block: 'mf/event-category-view',
+					block: 'licinio/event-category-view',
 					attributes: attributes,
-					urlQueryArgs: { mf_editor_preview: '1' },
+					urlQueryArgs: { licinio_editor_preview: '1' },
 				})
 			);
 		},

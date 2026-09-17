@@ -1,23 +1,23 @@
 <?php
 
-namespace MfCalendar;
+namespace LicinioEventCalendar;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Register and render the MF Calendar admin settings page.
+ * Register and render the Licinio Event Calendar admin settings page.
  *
- * Adds a "MF Calendar" sub-page under "Settings" in the WordPress admin
+ * Adds a "Licinio Event Calendar" sub-page under "Settings" in the WordPress admin
  * menu.  Uses the Settings API (register_setting, add_settings_section,
  * add_settings_field) to store a global defaults array under the
- * 'mf_calendar_settings' option.
+ * 'licinio_calendar_settings' option.
  */
 class AdminSettings {
 
 	/**
 	 * Option name used by register_setting / get_option.
 	 */
-	private const OPTION_NAME = 'mf_calendar_settings';
+	private const OPTION_NAME = 'licinio_calendar_settings';
 
 	/**
 	 * Hook into WordPress.
@@ -43,14 +43,14 @@ class AdminSettings {
 	}
 
 	/**
-	 * Add the settings page under Settings > MF Calendar.
+	 * Add the settings page under Settings > Licinio Event Calendar.
 	 */
 	public static function add_settings_page(): void {
 		add_options_page(
-			__( 'MF Calendar Settings', 'mf-calendar' ),
-			__( 'MF Calendar', 'mf-calendar' ),
+			__( 'Licinio Event Calendar Settings', 'licinio-event-calendar' ),
+			__( 'Licinio Event Calendar', 'licinio-event-calendar' ),
 			'manage_options',
-			'mf-calendar-settings',
+			'licinio-event-calendar-settings',
 			[ self::class, 'render_settings_page' ]
 		);
 	}
@@ -59,56 +59,56 @@ class AdminSettings {
 	 * Register settings, sections and fields.
 	 */
 	public static function register_settings(): void {
-		register_setting( 'mf_calendar_settings_group', self::OPTION_NAME, [
+		register_setting( 'licinio_calendar_settings_group', self::OPTION_NAME, [
 			'sanitize_callback' => [ self::class, 'sanitize_settings' ],
 			'default'           => self::get_defaults(),
 		] );
 
 		add_settings_section(
-			'mf_calendar_main_section',
-			__( 'Global Defaults', 'mf-calendar' ),
+			'licinio_calendar_main_section',
+			__( 'Global Defaults', 'licinio-event-calendar' ),
 			[ self::class, 'render_section_intro' ],
-			'mf-calendar-settings'
+			'licinio-event-calendar-settings'
 		);
 
 		add_settings_field(
 			'default_view',
-			__( 'Default Calendar View', 'mf-calendar' ),
+			__( 'Default Calendar View', 'licinio-event-calendar' ),
 			[ self::class, 'field_default_view' ],
-			'mf-calendar-settings',
-			'mf_calendar_main_section'
+			'licinio-event-calendar-settings',
+			'licinio_calendar_main_section'
 		);
 
 		add_settings_field(
 			'default_timezone',
-			__( 'Default Timezone', 'mf-calendar' ),
+			__( 'Default Timezone', 'licinio-event-calendar' ),
 			[ self::class, 'field_default_timezone' ],
-			'mf-calendar-settings',
-			'mf_calendar_main_section'
+			'licinio-event-calendar-settings',
+			'licinio_calendar_main_section'
 		);
 
 		add_settings_field(
 			'cf7_fallback_id',
-			__( 'CF7 Form Fallback ID', 'mf-calendar' ),
+			__( 'CF7 Form Fallback ID', 'licinio-event-calendar' ),
 			[ self::class, 'field_cf7_fallback_id' ],
-			'mf-calendar-settings',
-			'mf_calendar_main_section'
+			'licinio-event-calendar-settings',
+			'licinio_calendar_main_section'
 		);
 
 		add_settings_field(
 			'max_events_per_page',
-			__( 'Max Events Per Page', 'mf-calendar' ),
+			__( 'Max Events Per Page', 'licinio-event-calendar' ),
 			[ self::class, 'field_max_events_per_page' ],
-			'mf-calendar-settings',
-			'mf_calendar_main_section'
+			'licinio-event-calendar-settings',
+			'licinio_calendar_main_section'
 		);
 
 		add_settings_field(
 			'color_scheme',
-			__( 'Color Scheme', 'mf-calendar' ),
+			__( 'Color Scheme', 'licinio-event-calendar' ),
 			[ self::class, 'field_color_scheme' ],
-			'mf-calendar-settings',
-			'mf_calendar_main_section'
+			'licinio-event-calendar-settings',
+			'licinio_calendar_main_section'
 		);
 	}
 
@@ -163,11 +163,11 @@ class AdminSettings {
 		}
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'MF Calendar Settings', 'mf-calendar' ); ?></h1>
+			<h1><?php esc_html_e( 'Licinio Event Calendar Settings', 'licinio-event-calendar' ); ?></h1>
 			<form action="options.php" method="post">
 				<?php
-				settings_fields( 'mf_calendar_settings_group' );
-				do_settings_sections( 'mf-calendar-settings' );
+				settings_fields( 'licinio_calendar_settings_group' );
+				do_settings_sections( 'licinio-event-calendar-settings' );
 				submit_button();
 				?>
 			</form>
@@ -179,7 +179,7 @@ class AdminSettings {
 	 * Intro text for the main settings section.
 	 */
 	public static function render_section_intro(): void {
-		echo '<p>' . esc_html__( 'These values are used as fallbacks when a block does not specify the corresponding attribute.', 'mf-calendar' ) . '</p>';
+		echo '<p>' . esc_html__( 'These values are used as fallbacks when a block does not specify the corresponding attribute.', 'licinio-event-calendar' ) . '</p>';
 	}
 
 	/**
@@ -190,9 +190,9 @@ class AdminSettings {
 		$current = $options['default_view'] ?? 'month';
 		?>
 		<select name="<?php echo esc_attr( self::OPTION_NAME ); ?>[default_view]">
-			<option value="month" <?php selected( $current, 'month' ); ?>><?php esc_html_e( 'Month', 'mf-calendar' ); ?></option>
-			<option value="week"  <?php selected( $current, 'week' ); ?>><?php esc_html_e( 'Week', 'mf-calendar' ); ?></option>
-			<option value="list"  <?php selected( $current, 'list' ); ?>><?php esc_html_e( 'List', 'mf-calendar' ); ?></option>
+			<option value="month" <?php selected( $current, 'month' ); ?>><?php esc_html_e( 'Month', 'licinio-event-calendar' ); ?></option>
+			<option value="week"  <?php selected( $current, 'week' ); ?>><?php esc_html_e( 'Week', 'licinio-event-calendar' ); ?></option>
+			<option value="list"  <?php selected( $current, 'list' ); ?>><?php esc_html_e( 'List', 'licinio-event-calendar' ); ?></option>
 		</select>
 		<?php
 	}
@@ -229,7 +229,7 @@ class AdminSettings {
 			step="1"
 		/>
 		<p class="description">
-			<?php esc_html_e( 'Fallback Contact Form 7 form ID used when a specific event does not have one assigned.', 'mf-calendar' ); ?>
+			<?php esc_html_e( 'Fallback Contact Form 7 form ID used when a specific event does not have one assigned.', 'licinio-event-calendar' ); ?>
 		</p>
 		<?php
 	}
@@ -259,9 +259,9 @@ class AdminSettings {
 		$current = $options['color_scheme'] ?? 'light';
 		?>
 		<select name="<?php echo esc_attr( self::OPTION_NAME ); ?>[color_scheme]">
-			<option value="light" <?php selected( $current, 'light' ); ?>><?php esc_html_e( 'Light', 'mf-calendar' ); ?></option>
-			<option value="dark"  <?php selected( $current, 'dark' ); ?>><?php esc_html_e( 'Dark', 'mf-calendar' ); ?></option>
-			<option value="blue"  <?php selected( $current, 'blue' ); ?>><?php esc_html_e( 'Blue', 'mf-calendar' ); ?></option>
+			<option value="light" <?php selected( $current, 'light' ); ?>><?php esc_html_e( 'Light', 'licinio-event-calendar' ); ?></option>
+			<option value="dark"  <?php selected( $current, 'dark' ); ?>><?php esc_html_e( 'Dark', 'licinio-event-calendar' ); ?></option>
+			<option value="blue"  <?php selected( $current, 'blue' ); ?>><?php esc_html_e( 'Blue', 'licinio-event-calendar' ); ?></option>
 		</select>
 		<?php
 	}

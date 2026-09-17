@@ -1,12 +1,12 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "mf/event-category-view",
-	"title": "MF Category View",
+	"name": "licinio/event-category-view",
+	"title": "Licinio Category View",
 	"icon": "category",
 	"category": "widgets",
 	"description": "Display events grouped by category.",
-	"keywords": [ "events", "category", "mf" ],
+	"keywords": [ "events", "category", "licinio" ],
 	"editorScript": "file:./editor.js",
 	"editorStyle": "file:../style.css",
 	"viewScript": false,
@@ -43,5 +43,5 @@
 		"color": { "background": true, "text": true },
 		"typography": { "fontSize": true, "lineHeight": true }
 	},
-	"textdomain": "mf-calendar"
+	"textdomain": "licinio-event-calendar"
 }

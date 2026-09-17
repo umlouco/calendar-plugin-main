@@ -2,42 +2,42 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: MF Calendar 2.4.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mf-calendar\n"
+"Project-Id-Version: Licinio Event Calendar 2.5.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/licinio-event-calendar\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-12T13:58:55+00:00\n"
+"POT-Creation-Date: 2026-09-14T21:05:12+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
-"X-Domain: mf-calendar\n"
+"X-Domain: licinio-event-calendar\n"
 
 #. Plugin Name of the plugin
-#: mfcalendar.php
+#: licinio-event-calendar.php
 #: inc/class-admin-settings.php:51
 #: inc/class-editor-preview.php:94
-msgid "MF Calendar"
+msgid "Licinio Event Calendar"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: mfcalendar.php
-msgid "https://mario-flores.com/plugins/mf-calendar/"
+#: licinio-event-calendar.php
+msgid "https://mario-flores.com/plugins/licinio-event-calendar/"
 msgstr ""
 
 #. Description of the plugin
-#: mfcalendar.php
+#: licinio-event-calendar.php
 msgid "Event calendar, event list, category view and timeline blocks, with optional Contact Form 7 booking."
 msgstr ""
 
 #. Author of the plugin
-#: mfcalendar.php
+#: licinio-event-calendar.php
 msgid "Mario Flores"
 msgstr ""
 
 #. Author URI of the plugin
-#: mfcalendar.php
+#: licinio-event-calendar.php
 msgid "https://mario-flores.com"
 msgstr ""
 
@@ -137,7 +137,7 @@ msgstr ""
 
 #: inc/class-admin-settings.php:50
 #: inc/class-admin-settings.php:166
-msgid "MF Calendar Settings"
+msgid "Licinio Event Calendar Settings"
 msgstr ""
 
 #: inc/class-admin-settings.php:69
@@ -257,11 +257,11 @@ msgid "Live event preview"
 msgstr ""
 
 #: inc/class-editor-preview.php:120
-msgid "MF Event List"
+msgid "Licinio Event List"
 msgstr ""
 
 #: inc/class-editor-preview.php:145
-msgid "MF Timeline"
+msgid "Licinio Timeline"
 msgstr ""
 
 #: inc/class-event-date-metabox.php:55
@@ -447,7 +447,7 @@ msgstr ""
 
 #: blocks/calendar/block.json
 msgctxt "block title"
-msgid "MF Calendar"
+msgid "Licinio Event Calendar"
 msgstr ""
 
 #: blocks/calendar/block.json
@@ -473,12 +473,12 @@ msgstr ""
 #: blocks/event-list/block.json
 #: blocks/timeline/block.json
 msgctxt "block keyword"
-msgid "mf"
+msgid "licinio"
 msgstr ""
 
 #: blocks/category-view/block.json
 msgctxt "block title"
-msgid "MF Category View"
+msgid "Licinio Category View"
 msgstr ""
 
 #: blocks/category-view/block.json
@@ -493,7 +493,7 @@ msgstr ""
 
 #: blocks/event-list/block.json
 msgctxt "block title"
-msgid "MF Event List"
+msgid "Licinio Event List"
 msgstr ""
 
 #: blocks/event-list/block.json
@@ -508,7 +508,7 @@ msgstr ""
 
 #: blocks/timeline/block.json
 msgctxt "block title"
-msgid "MF Timeline"
+msgid "Licinio Timeline"
 msgstr ""
 
 #: blocks/timeline/block.json

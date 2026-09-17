@@ -1,9 +1,9 @@
 /* ============================================================
-   MF Timeline Block – Horizontal card-based booking view
+   Licinio Timeline Block – Horizontal card-based booking view
    ============================================================ */
 
 /* Outer container — provides spacing context. */
-.mf-timeline {
+.licinio-timeline {
 	position: relative;
 	margin: 1.5em 0;
 	padding: 0;
@@ -11,7 +11,7 @@
 }
 
 /* Scrollable track that holds the card row. */
-.mf-timeline-track {
+.licinio-timeline-track {
 	display: flex;
 	flex-wrap: nowrap;
 	overflow-x: auto;
@@ -27,32 +27,32 @@
 	scrollbar-color: #007cba #e0e0e0;
 }
 
-.mf-timeline-track::-webkit-scrollbar {
+.licinio-timeline-track::-webkit-scrollbar {
 	height: 8px;
 }
 
-.mf-timeline-track::-webkit-scrollbar-track {
+.licinio-timeline-track::-webkit-scrollbar-track {
 	background: #e0e0e0;
 	border-radius: 4px;
 }
 
-.mf-timeline-track::-webkit-scrollbar-thumb {
+.licinio-timeline-track::-webkit-scrollbar-thumb {
 	background: #007cba;
 	border-radius: 4px;
 }
 
-.mf-timeline-track::-webkit-scrollbar-thumb:hover {
+.licinio-timeline-track::-webkit-scrollbar-thumb:hover {
 	background: #005a87;
 }
 
 /* Grabbing cursor state while dragging. */
-.mf-timeline-grabbing {
+.licinio-timeline-grabbing {
 	cursor: grabbing;
 	cursor: -webkit-grabbing;
 }
 
 /* Individual event card. */
-.mf-timeline-card {
+.licinio-timeline-card {
 	flex: 0 0 260px;
 	min-width: 220px;
 	max-width: 300px;
@@ -66,13 +66,13 @@
 	transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
-.mf-timeline-card:hover {
+.licinio-timeline-card:hover {
 	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
 	transform: translateY(-2px);
 }
 
 /* Date/time header area at the top of each card. */
-.mf-timeline-card-date {
+.licinio-timeline-card-date {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -83,14 +83,14 @@
 	line-height: 1.3;
 }
 
-.mf-timeline-card-day {
+.licinio-timeline-card-day {
 	font-size: 1.6em;
 	font-weight: 700;
 	color: #1d2327;
 	line-height: 1;
 }
 
-.mf-timeline-card-month {
+.licinio-timeline-card-month {
 	font-size: 0.85em;
 	font-weight: 600;
 	color: #007cba;
@@ -98,7 +98,7 @@
 	letter-spacing: 0.05em;
 }
 
-.mf-timeline-card-weekday {
+.licinio-timeline-card-weekday {
 	font-size: 0.75em;
 	color: #666;
 	text-transform: uppercase;
@@ -106,7 +106,7 @@
 }
 
 /* Card body (content area). */
-.mf-timeline-card-body {
+.licinio-timeline-card-body {
 	padding: 0.75em 0.75em 1em;
 	display: flex;
 	flex-direction: column;
@@ -115,31 +115,31 @@
 }
 
 /* Event title. */
-.mf-timeline-card-title {
+.licinio-timeline-card-title {
 	margin: 0;
 	font-size: 1em;
 	font-weight: 600;
 	line-height: 1.3;
 }
 
-.mf-timeline-card-title a {
+.licinio-timeline-card-title a {
 	color: #1d2327;
 	text-decoration: none;
 }
 
-.mf-timeline-card-title a:hover {
+.licinio-timeline-card-title a:hover {
 	color: #007cba;
 	text-decoration: underline;
 }
 
 /* Time display. */
-.mf-timeline-card-time {
+.licinio-timeline-card-time {
 	font-size: 0.85em;
 	color: #555;
 }
 
 /* Slot count row. */
-.mf-timeline-card-slots {
+.licinio-timeline-card-slots {
 	font-size: 0.9em;
 	color: #444;
 	margin-top: auto;
@@ -149,34 +149,34 @@
 	gap: 0.2em;
 }
 
-.mf-timeline-card-slots-available {
+.licinio-timeline-card-slots-available {
 	font-weight: 700;
 	color: #007cba;
 	font-size: 1.1em;
 }
 
-.mf-timeline-card-slots-total {
+.licinio-timeline-card-slots-total {
 	color: #888;
 }
 
-.mf-timeline-card-slots-sep {
+.licinio-timeline-card-slots-sep {
 	color: #ccc;
 }
 
-.mf-timeline-card-slots-label {
+.licinio-timeline-card-slots-label {
 	font-size: 0.8em;
 	color: #888;
 	margin-left: 0.3em;
 }
 
-.mf-timeline-card-slots-unlimited {
+.licinio-timeline-card-slots-unlimited {
 	font-size: 0.85em;
 	color: #888;
 	font-style: italic;
 }
 
 /* Book Now button. */
-.mf-timeline-card-book {
+.licinio-timeline-card-book {
 	display: inline-block;
 	margin-top: 0.6em;
 	padding: 0.5em 1em;
@@ -192,19 +192,19 @@
 	border: none;
 }
 
-.mf-timeline-card-book:hover {
+.licinio-timeline-card-book:hover {
 	background: #005a87;
 	color: #fff;
 	text-decoration: none;
 }
 
-.mf-timeline-card-book:focus {
+.licinio-timeline-card-book:focus {
 	outline: 2px solid #007cba;
 	outline-offset: 2px;
 }
 
 /* Empty state. */
-.mf-timeline-empty {
+.licinio-timeline-empty {
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -215,11 +215,11 @@
 }
 
 /* Fully Booked badge on timeline cards. */
-.mf-timeline-card.fully-booked {
+.licinio-timeline-card.fully-booked {
 	border-color: #d63638;
 }
 
-.mf-timeline-card-badge.fully-booked {
+.licinio-timeline-card-badge.fully-booked {
 	display: inline-block;
 	margin-top: 0.4em;
 	padding: 0.2em 0.6em;
@@ -233,7 +233,7 @@
 }
 
 /* Disabled book button. */
-.mf-timeline-card-book--disabled {
+.licinio-timeline-card-book--disabled {
 	display: inline-block;
 	margin-top: 0.6em;
 	padding: 0.5em 1em;
@@ -248,7 +248,7 @@
 
 /* Responsive: reduce card width on small screens. */
 @media (max-width: 600px) {
-	.mf-timeline-card {
+	.licinio-timeline-card {
 		flex: 0 0 200px;
 		min-width: 180px;
 	}

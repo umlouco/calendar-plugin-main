@@ -1,17 +1,17 @@
 <?php
 /**
- * Render callback template for the MF Event List block.
+ * Render callback template for the Licinio Event List block.
  *
  * Queries events via WP_Query with meta_query for event dates and
  * outputs a grouped-by-date HTML list. Each event card includes
  * title, date, time, location, and optional thumbnail.
  *
- * @package MfCalendar
+ * @package LicinioEventCalendar
  *
  * @var array $attributes Block attributes (category, limit, post_type, show_thumbnails).
  */
 
-namespace MfCalendar;
+namespace LicinioEventCalendar;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -79,7 +79,7 @@ if ( ! empty( $category ) ) {
 $query  = new \WP_Query( $args );
 $events = [];
 
-// Start-date meta keys in priority order (matches getPosts in main plugin).
+// Start-date meta keys in priority order (matches get_event_posts in main plugin).
 	$start_keys = get_event_start_meta_keys();
 
 // End-date meta keys in priority order.
@@ -110,7 +110,7 @@ foreach ( $query->posts as $post ) {
 	}
 
 	// Resolve location.
-	$location = get_post_meta( $post->ID, '_mf_event_location', true );
+	$location = get_post_meta( $post->ID, '_licinio_event_location', true );
 
 	$start_ts    = event_date_to_timestamp( $start_date );
 	if ( null === $start_ts ) continue;
@@ -134,7 +134,7 @@ foreach ( $query->posts as $post ) {
 		'excerpt'     => get_the_excerpt( $post->ID ),
 		'is_full'     => is_event_full( $post->ID ),
 		'available'   => get_available_slots( $post->ID ),
-		'max_slots'   => (int) get_post_meta( $post->ID, '_mf_event_max_attendees', true ),
+		'max_slots'   => (int) get_post_meta( $post->ID, '_licinio_event_max_attendees', true ),
 	];
 }
 
@@ -154,58 +154,58 @@ if ( $limit > 0 ) {
 }
 
 $wrapper_attributes = get_block_wrapper_attributes([
-	'class'      => 'mf-event-list',
+	'class'      => 'licinio-event-list',
 	'role'       => 'region',
-	'aria-label' => __( 'Event List', 'mf-calendar' ),
+	'aria-label' => __( 'Event List', 'licinio-event-calendar' ),
 ]);
 ?>
 <div <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 <?php if ( ! empty( $events ) ) : ?>
-<div class="mf-events-list">
+<div class="licinio-events-list">
 	<?php foreach ( $events as $date_key => $day_events ) : ?>
 		<?php
 		$date_label = new \DateTimeImmutable( $date_key );
 		?>
-		<div class="mf-events-list-date-group">
-			<h3 class="mf-events-list-date-heading">
-				<span class="mf-events-list-date-day"><?php echo esc_html( $date_label->format( 'j' ) ); ?></span>
-				<span class="mf-events-list-date-month"><?php echo esc_html( $date_label->format( 'M' ) ); ?></span>
-				<span class="mf-events-list-date-year"><?php echo esc_html( $date_label->format( 'Y' ) ); ?></span>
-				<span class="mf-events-list-date-weekday"><?php echo esc_html( $date_label->format( 'l' ) ); ?></span>
+		<div class="licinio-events-list-date-group">
+			<h3 class="licinio-events-list-date-heading">
+				<span class="licinio-events-list-date-day"><?php echo esc_html( $date_label->format( 'j' ) ); ?></span>
+				<span class="licinio-events-list-date-month"><?php echo esc_html( $date_label->format( 'M' ) ); ?></span>
+				<span class="licinio-events-list-date-year"><?php echo esc_html( $date_label->format( 'Y' ) ); ?></span>
+				<span class="licinio-events-list-date-weekday"><?php echo esc_html( $date_label->format( 'l' ) ); ?></span>
 			</h3>
-			<div class="mf-events-list-items">
+			<div class="licinio-events-list-items">
 				<?php foreach ( $day_events as $event ) : ?>
-					<article aria-label="<?php echo esc_attr( $event['title'] . ' - ' . $date_label->format( get_option( 'date_format', 'F j, Y' ) ) ); ?>" class="mf-events-list-item<?php echo ! empty( $event['is_full'] ) ? ' fully-booked' : ''; ?>">
+					<article aria-label="<?php echo esc_attr( $event['title'] . ' - ' . $date_label->format( get_option( 'date_format', 'F j, Y' ) ) ); ?>" class="licinio-events-list-item<?php echo ! empty( $event['is_full'] ) ? ' fully-booked' : ''; ?>">
 						<?php if ( $show_thumbnails && ! empty( $event['thumbnail'] ) ) : ?>
-							<div class="mf-events-list-item-thumb">
+							<div class="licinio-events-list-item-thumb">
 								<a href="<?php echo esc_url( $event['url'] ); ?>">
 									<?php echo $event['thumbnail']; // phpcs:ignore WordPress.Security.EscapeOutput ?>
 								</a>
 							</div>
 						<?php endif; ?>
-						<div class="mf-events-list-item-body">
-							<h4 class="mf-events-list-item-title">
+						<div class="licinio-events-list-item-body">
+							<h4 class="licinio-events-list-item-title">
 								<a href="<?php echo esc_url( $event['url'] ); ?>">
 									<?php echo esc_html( $event['title'] ); ?>
 								</a>
 							</h4>
-							<div class="mf-events-list-item-meta">
-								<time class="mf-events-list-item-date" datetime="<?php echo esc_attr( $date_label->format( 'Y-m-d' ) ); ?>">
+							<div class="licinio-events-list-item-meta">
+								<time class="licinio-events-list-item-date" datetime="<?php echo esc_attr( $date_label->format( 'Y-m-d' ) ); ?>">
 									<?php echo esc_html( $date_label->format( get_option( 'date_format', 'F j, Y' ) ) ); ?>
 								</time>
 								<?php if ( ! empty( $event['time'] ) ) : ?>
-									<time class="mf-events-list-item-time" datetime="<?php echo esc_attr( $event['time'] ); ?>">
+									<time class="licinio-events-list-item-time" datetime="<?php echo esc_attr( $event['time'] ); ?>">
 										<?php echo esc_html( $event['time'] ); ?>
 									</time>
 								<?php endif; ?>
 								<?php if ( ! empty( $event['location'] ) ) : ?>
-									<address class="mf-events-list-item-location">
+									<address class="licinio-events-list-item-location">
 										<?php echo esc_html( $event['location'] ); ?>
 									</address>
 								<?php endif; ?>
 							</div>
 							<?php if ( ! empty( $event['is_full'] ) ) : ?>
-								<span class="mf-events-list-item-badge fully-booked"><?php esc_html_e( 'Fully Booked', 'mf-calendar' ); ?></span>
+								<span class="licinio-events-list-item-badge fully-booked"><?php esc_html_e( 'Fully Booked', 'licinio-event-calendar' ); ?></span>
 							<?php endif; ?>
 						</div>
 					</article>
@@ -215,8 +215,8 @@ $wrapper_attributes = get_block_wrapper_attributes([
 	<?php endforeach; ?>
 </div>
 <?php else : ?>
-	<div class="mf-events-list mf-events-list--empty">
-		<p><?php esc_html_e( 'No upcoming events found.', 'mf-calendar' ); ?></p>
+	<div class="licinio-events-list licinio-events-list--empty">
+		<p><?php esc_html_e( 'No upcoming events found.', 'licinio-event-calendar' ); ?></p>
 	</div>
 <?php endif; ?>
 </div>

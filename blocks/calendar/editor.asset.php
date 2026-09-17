@@ -11,5 +11,5 @@ return [
 		'wp-i18n',
 		'wp-server-side-render',
 	],
-	'version' => MF_CALENDAR_VERSION,
+	'version' => LICINIO_VERSION,
 ];

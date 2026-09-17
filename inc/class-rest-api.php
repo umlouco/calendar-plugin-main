@@ -1,16 +1,16 @@
 <?php
 
-namespace MfCalendar;
+namespace LicinioEventCalendar;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * REST API controller for MF Calendar.
+ * REST API controller for Licinio Event Calendar.
  *
- * Registers routes under mf-calendar/v1 and returns JSON event data
+ * Registers routes under licinio-event-calendar/v1 and returns JSON event data
  * via WP_Query with proper meta_query.
  *
- * @package MfCalendar
+ * @package LicinioEventCalendar
  */
 class RestApi {
 
@@ -24,11 +24,11 @@ class RestApi {
 	/**
 	 * Register REST routes.
 	 *
-	 * - GET /mf-calendar/v1/events        – list of events (public)
-	 * - GET /mf-calendar/v1/events/{id}    – single event detail (public)
+	 * - GET /licinio-event-calendar/v1/events        – list of events (public)
+	 * - GET /licinio-event-calendar/v1/events/{id}    – single event detail (public)
 	 */
 	public static function register_routes(): void {
-		register_rest_route('mf-calendar/v1', '/events', [
+		register_rest_route('licinio-event-calendar/v1', '/events', [
 			'methods'             => 'GET',
 			'callback'            => [self::class, 'get_events'],
 			'permission_callback' => '__return_true',
@@ -66,7 +66,7 @@ class RestApi {
 			],
 		]);
 
-		register_rest_route('mf-calendar/v1', '/events/(?P<id>\d+)', [
+		register_rest_route('licinio-event-calendar/v1', '/events/(?P<id>\d+)', [
 			'methods'             => 'GET',
 			'callback'            => [self::class, 'get_event'],
 			'permission_callback' => '__return_true',
@@ -83,7 +83,7 @@ class RestApi {
 	}
 
 	/**
-	 * GET /mf-calendar/v1/events
+	 * GET /licinio-event-calendar/v1/events
 	 *
 	 * @param \WP_REST_Request $request
 	 * @return \WP_REST_Response
@@ -135,7 +135,7 @@ class RestApi {
 		$query  = new \WP_Query( $args );
 		$events = [];
 
-		// Start-date meta keys in priority order (matches getPosts).
+		// Start-date meta keys in priority order (matches get_event_posts).
 		$start_keys = get_event_start_meta_keys();
 		// End-date meta keys in priority order.
 		$end_keys   = get_event_end_meta_keys();
@@ -287,7 +287,7 @@ class RestApi {
 	}
 
 	/**
-	 * GET /mf-calendar/v1/events/{id}
+	 * GET /licinio-event-calendar/v1/events/{id}
 	 *
 	 * @param \WP_REST_Request $request
 	 * @return \WP_REST_Response
@@ -300,7 +300,7 @@ class RestApi {
 		if ( ! $post || 'publish' !== $post->post_status || ! is_post_publicly_viewable( $post ) || '' !== $post->post_password ) {
 			return new \WP_REST_Response( [
 				'code'    => 'not_found',
-				'message' => __( 'Event not found.', 'mf-calendar' ),
+				'message' => __( 'Event not found.', 'licinio-event-calendar' ),
 			], 404 );
 		}
 
@@ -327,7 +327,7 @@ class RestApi {
 		}
 
 		$start_timestamp = event_date_to_timestamp($start_val);
-		if (null === $start_timestamp) return new \WP_REST_Response( [ 'code' => 'invalid_event_date', 'message' => __( 'Event date is invalid.', 'mf-calendar' ) ], 500 );
+		if (null === $start_timestamp) return new \WP_REST_Response( [ 'code' => 'invalid_event_date', 'message' => __( 'Event date is invalid.', 'licinio-event-calendar' ) ], 500 );
 		$date = new \DateTime();
 		$date->setTimestamp( $start_timestamp );
 
@@ -341,8 +341,8 @@ class RestApi {
 			'is_full'         => is_event_full( $post->ID ),
 			'poster_url'      => get_event_poster_url( $post->ID, 'full' ),
 			'available_slots' => get_available_slots( $post->ID ),
-			'max_attendees'   => (int) get_post_meta( $post->ID, '_mf_event_max_attendees', true ),
-			'location'        => get_post_meta( $post->ID, '_mf_event_location', true ),
+			'max_attendees'   => (int) get_post_meta( $post->ID, '_licinio_event_max_attendees', true ),
+			'location'        => get_post_meta( $post->ID, '_licinio_event_location', true ),
 		];
 
 		if ( ! empty( $end_val ) ) {

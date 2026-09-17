@@ -1,7 +1,7 @@
 /**
- * MF Timeline Block – Block Editor Script
+ * Licinio Timeline Block – Block Editor Script
  *
- * Registers the 'mf/event-timeline' block with a server-rendered WYSIWYG
+ * Registers the 'licinio/event-timeline' block with a server-rendered WYSIWYG
  * preview and InspectorControls for its display settings.
  */
 (function (wp) {
@@ -18,7 +18,7 @@
 	var ServerSideRender = wp.serverSideRender;
 	var useBlockProps    = wp.blockEditor.useBlockProps;
 
-	registerBlockType('mf/event-timeline', {
+	registerBlockType('licinio/event-timeline', {
 		icon: 'editor-ol',
 		edit: function (props) {
 			var attributes    = props.attributes;
@@ -26,16 +26,16 @@
 
 			return el('div', useBlockProps(),
 				el(InspectorControls, null,
-					el(PanelBody, { title: __('Timeline Settings', 'mf-calendar') },
+					el(PanelBody, { title: __('Timeline Settings', 'licinio-event-calendar') },
 						el(TextControl, {
-							label: __('Category (term slugs, comma-separated)', 'mf-calendar'),
+							label: __('Category (term slugs, comma-separated)', 'licinio-event-calendar'),
 							value: attributes.category,
 							onChange: function (value) {
 								setAttributes({ category: value });
 							},
 						}),
 						el(SelectControl, {
-							label: __('Period', 'mf-calendar'),
+							label: __('Period', 'licinio-event-calendar'),
 							value: attributes.period,
 							options: [
 								{ label: 'Month', value: 'month' },
@@ -47,14 +47,14 @@
 							},
 						}),
 						el(TextControl, {
-							label: __('Post Type (comma-separated slugs)', 'mf-calendar'),
+							label: __('Post Type (comma-separated slugs)', 'licinio-event-calendar'),
 							value: attributes.post_type,
 							onChange: function (value) {
 								setAttributes({ post_type: value });
 							},
 						}),
 						el(RangeControl, {
-							label: __('Max events', 'mf-calendar'),
+							label: __('Max events', 'licinio-event-calendar'),
 							value: attributes.max_events || 20,
 							min: 1,
 							max: 100,
@@ -65,9 +65,9 @@
 					)
 				),
 				el(ServerSideRender, {
-					block: 'mf/event-timeline',
+					block: 'licinio/event-timeline',
 					attributes: attributes,
-					urlQueryArgs: { mf_editor_preview: '1' },
+					urlQueryArgs: { licinio_editor_preview: '1' },
 				})
 			);
 		},

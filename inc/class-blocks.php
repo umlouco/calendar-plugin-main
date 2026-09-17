@@ -1,11 +1,11 @@
 <?php
 
-namespace MfCalendar;
+namespace LicinioEventCalendar;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Register Gutenberg blocks for MF Calendar.
+ * Register Gutenberg blocks for Licinio Event Calendar.
  */
 class Blocks {
 
@@ -27,8 +27,8 @@ class Blocks {
 	 * Hook into WordPress.
 	 */
 	public static function init(): void {
-		self::$dir = plugin_dir_path(dirname(__DIR__) . '/mfcalendar.php');
-		self::$url = plugin_dir_url(dirname(__DIR__) . '/mfcalendar.php');
+		self::$dir = plugin_dir_path(dirname(__DIR__) . '/licinio-event-calendar.php');
+		self::$url = plugin_dir_url(dirname(__DIR__) . '/licinio-event-calendar.php');
 
 		add_action('init', [self::class, 'register_blocks']);
 		add_action('enqueue_block_editor_assets', [self::class, 'enqueue_editor_assets']);
@@ -73,10 +73,10 @@ class Blocks {
 	 */
 	public static function enqueue_editor_assets(): void {
 		wp_enqueue_style(
-			'mf-calendar-blocks-editor-style',
+			'licinio-event-calendar-blocks-editor-style',
 			self::$url . 'blocks/style.css',
 			[],
-			MF_CALENDAR_VERSION
+			LICINIO_VERSION
 		);
 	}
 
@@ -84,21 +84,21 @@ class Blocks {
 	 * Enqueue frontend assets when a block or supported shortcode is present.
 	 */
 	public static function enqueue_frontend_assets(): void {
-		$has_block = has_block('mf/calendar')
-			|| has_block('mf/event-list')
-			|| has_block('mf/event-category-view')
-			|| has_block('mf/event-timeline');
+		$has_block = has_block('licinio/calendar')
+			|| has_block('licinio/event-list')
+			|| has_block('licinio/event-category-view')
+			|| has_block('licinio/event-timeline');
 
 		// Shortcodes render the same layouts but are not visible to has_block().
 		// Load the shared styles for shortcode-only pages as well.
 		$content = get_post_field('post_content', get_queried_object_id());
 		$shortcodes = [
-			'mf_calendar',
-			'mf_event_list',
-			'mf_category_view',
-			'mf_event_category_view',
-			'mf_timeline',
-			'mf_event_timeline',
+			'licinio_calendar',
+			'licinio_event_list',
+			'licinio_category_view',
+			'licinio_event_category_view',
+			'licinio_timeline',
+			'licinio_event_timeline',
 		];
 		$has_shortcode = false;
 		foreach ($shortcodes as $shortcode) {
@@ -113,25 +113,25 @@ class Blocks {
 		}
 
 		wp_enqueue_style(
-			'mf-calendar-blocks-frontend',
+			'licinio-event-calendar-blocks-frontend',
 			self::$url . 'blocks/style.css',
 			[],
-			MF_CALENDAR_VERSION
+			LICINIO_VERSION
 		);
 
 		wp_enqueue_style(
-			'mf-event-list',
-			self::$url . 'css/mf-event-list.css',
+			'licinio-event-list',
+			self::$url . 'css/licinio-event-list.css',
 			[],
-			MF_CALENDAR_VERSION
+			LICINIO_VERSION
 		);
 
 		// Theme compatibility layer - normalises plugin styles across themes.
 		wp_enqueue_style(
-			'mf-theme-compat',
-			self::$url . 'css/mf-theme-compat.css',
+			'licinio-theme-compat',
+			self::$url . 'css/licinio-theme-compat.css',
 			[],
-			MF_CALENDAR_VERSION
+			LICINIO_VERSION
 		);
 	}
 }
@@ -139,7 +139,7 @@ class Blocks {
 /**
  * Merge block attributes with global admin defaults.
  *
- * Admin settings (mf_calendar_settings) sit between hardcoded defaults
+ * Admin settings (licinio_calendar_settings) sit between hardcoded defaults
  * and explicit block attributes so that an editor can ship site-wide
  * fallbacks without touching each block instance.
  *
@@ -148,7 +148,7 @@ class Blocks {
  * @return array
  */
 function merge_with_admin_defaults(array $attributes, array $defaults): array {
-	$admin = get_option('mf_calendar_settings', []);
+	$admin = get_option('licinio_calendar_settings', []);
 	// Map admin setting keys to block attribute names.
 	$map   = [
 		'default_view'        => 'period',
@@ -163,7 +163,7 @@ function merge_with_admin_defaults(array $attributes, array $defaults): array {
 }
 
 /**
- * Render callback: MF Calendar block.
+ * Render callback: Licinio Event Calendar block.
  */
 function render_block_calendar($attributes) {
 	$attributes = merge_with_admin_defaults($attributes, [
@@ -177,7 +177,7 @@ function render_block_calendar($attributes) {
 		return EditorPreview::render('calendar', $attributes);
 	}
 
-	$posts  = \MfCalendar\getPosts('', '', $attributes['period'], $attributes['post_type'], $attributes['category']);
+	$posts  = \LicinioEventCalendar\get_event_posts('', '', $attributes['period'], $attributes['post_type'], $attributes['category']);
 	$events = [];
 	foreach ($posts as $p) {
 		$date = new \DateTime();
@@ -195,12 +195,12 @@ function render_block_calendar($attributes) {
 	];
 
 	ob_start();
-	include \MfCalendar\Blocks::get_dir() . 'blocks/calendar/render.php';
+	include \LicinioEventCalendar\Blocks::get_dir() . 'blocks/calendar/render.php';
 	return ob_get_clean();
 }
 
 /**
- * Render callback: MF Event List block.
+ * Render callback: Licinio Event List block.
  */
 function render_block_event_list($attributes) {
 	$attributes = merge_with_admin_defaults($attributes, [
@@ -217,12 +217,12 @@ function render_block_event_list($attributes) {
 	}
 
 	ob_start();
-	include \MfCalendar\Blocks::get_dir() . 'blocks/event-list/render.php';
+	include \LicinioEventCalendar\Blocks::get_dir() . 'blocks/event-list/render.php';
 	return ob_get_clean();
 }
 
 /**
- * Render callback: MF Category View block.
+ * Render callback: Licinio Category View block.
  */
 function render_block_category_view($attributes) {
 	$attributes = merge_with_admin_defaults($attributes, [
@@ -237,12 +237,12 @@ function render_block_category_view($attributes) {
 	}
 
 	ob_start();
-	include \MfCalendar\Blocks::get_dir() . 'blocks/category-view/render.php';
+	include \LicinioEventCalendar\Blocks::get_dir() . 'blocks/category-view/render.php';
 	return ob_get_clean();
 }
 
 /**
- * Render callback: MF Timeline block.
+ * Render callback: Licinio Timeline block.
  */
 function render_block_timeline($attributes) {
 	$attributes = merge_with_admin_defaults($attributes, [
@@ -257,6 +257,6 @@ function render_block_timeline($attributes) {
 	}
 
 	ob_start();
-	include \MfCalendar\Blocks::get_dir() . 'blocks/timeline/render.php';
+	include \LicinioEventCalendar\Blocks::get_dir() . 'blocks/timeline/render.php';
 	return ob_get_clean();
 }

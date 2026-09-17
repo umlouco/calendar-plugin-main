@@ -1,7 +1,7 @@
 /**
- * MF Event List – Block Editor Script
+ * Licinio Event List – Block Editor Script
  *
- * Registers the 'mf/event-list' block with a server-rendered WYSIWYG
+ * Registers the 'licinio/event-list' block with a server-rendered WYSIWYG
  * preview and InspectorControls for its display attributes.
  */
 (function (wp) {
@@ -18,7 +18,7 @@
 	var ServerSideRender  = wp.serverSideRender;
 	var useBlockProps     = wp.blockEditor.useBlockProps;
 
-	registerBlockType('mf/event-list', {
+	registerBlockType('licinio/event-list', {
 		icon: 'list-view',
 		edit: function (props) {
 			var attributes    = props.attributes;
@@ -26,23 +26,23 @@
 
 			return el('div', useBlockProps(),
 				el(InspectorControls, null,
-					el(PanelBody, { title: __('Event List Settings', 'mf-calendar') },
+					el(PanelBody, { title: __('Event List Settings', 'licinio-event-calendar') },
 						el(TextControl, {
-							label: __('Category (term slugs, comma-separated)', 'mf-calendar'),
+							label: __('Category (term slugs, comma-separated)', 'licinio-event-calendar'),
 							value: attributes.category,
 							onChange: function (value) {
 								setAttributes({ category: value });
 							},
 						}),
 						el(TextControl, {
-							label: __('Post Type (comma-separated slugs)', 'mf-calendar'),
+							label: __('Post Type (comma-separated slugs)', 'licinio-event-calendar'),
 							value: attributes.post_type,
 							onChange: function (value) {
 								setAttributes({ post_type: value });
 							},
 						}),
 						el(RangeControl, {
-							label: __('Number of events', 'mf-calendar'),
+							label: __('Number of events', 'licinio-event-calendar'),
 							value: attributes.limit || 10,
 							min: 1,
 							max: 50,
@@ -51,7 +51,7 @@
 							},
 						}),
 						el(ToggleControl, {
-							label: __('Show thumbnails', 'mf-calendar'),
+							label: __('Show thumbnails', 'licinio-event-calendar'),
 							checked: attributes.show_thumbnails !== false,
 							onChange: function (value) {
 								setAttributes({ show_thumbnails: value });
@@ -60,9 +60,9 @@
 					)
 				),
 				el(ServerSideRender, {
-					block: 'mf/event-list',
+					block: 'licinio/event-list',
 					attributes: attributes,
-					urlQueryArgs: { mf_editor_preview: '1' },
+					urlQueryArgs: { licinio_editor_preview: '1' },
 				})
 			);
 		},

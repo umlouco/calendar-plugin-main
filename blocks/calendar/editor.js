@@ -1,7 +1,7 @@
 /**
- * MF Calendar Block – Block Editor Script
+ * Licinio Event Calendar Block – Block Editor Script
  *
- * Registers the 'mf/calendar' block with a server-rendered WYSIWYG preview
+ * Registers the 'licinio/calendar' block with a server-rendered WYSIWYG preview
  * and InspectorControls for selecting category, period and post type.
  */
 (function (wp) {
@@ -17,7 +17,7 @@
 	var ServerSideRender = wp.serverSideRender;
 	var useBlockProps = wp.blockEditor.useBlockProps;
 
-	registerBlockType('mf/calendar', {
+	registerBlockType('licinio/calendar', {
 		icon: 'calendar-alt',
 		edit: function (props) {
 			var attributes = props.attributes;
@@ -25,16 +25,16 @@
 
 			return el('div', useBlockProps(),
 				el(InspectorControls, null,
-					el(PanelBody, { title: __('Calendar Settings', 'mf-calendar') },
+					el(PanelBody, { title: __('Calendar Settings', 'licinio-event-calendar') },
 						el(TextControl, {
-							label: __('Category (term slugs, comma-separated)', 'mf-calendar'),
+							label: __('Category (term slugs, comma-separated)', 'licinio-event-calendar'),
 							value: attributes.category,
 							onChange: function (value) {
 								setAttributes({ category: value });
 							},
 						}),
 						el(SelectControl, {
-							label: __('Period', 'mf-calendar'),
+							label: __('Period', 'licinio-event-calendar'),
 							value: attributes.period,
 							options: [
 								{ label: 'Day', value: 'day' },
@@ -47,7 +47,7 @@
 							},
 						}),
 						el(TextControl, {
-							label: __('Post Type (comma-separated slugs)', 'mf-calendar'),
+							label: __('Post Type (comma-separated slugs)', 'licinio-event-calendar'),
 							value: attributes.post_type,
 							onChange: function (value) {
 								setAttributes({ post_type: value });
@@ -56,9 +56,9 @@
 					)
 				),
 				el(ServerSideRender, {
-					block: 'mf/calendar',
+					block: 'licinio/calendar',
 					attributes: attributes,
-					urlQueryArgs: { mf_editor_preview: '1' },
+					urlQueryArgs: { licinio_editor_preview: '1' },
 				})
 			);
 		},

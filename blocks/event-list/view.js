@@ -1,5 +1,5 @@
 /**
- * MF Event List – Block View Script
+ * Licinio Event List – Block View Script
  *
  * Enhances the event list on the frontend (e.g., lazy loading, future
  * expand/collapse interactions).  Currently a no-op placeholder.
@@ -7,7 +7,7 @@
 (function (window, document) {
 	'use strict';
 
-	var containers = document.querySelectorAll('.mf-events-list');
+	var containers = document.querySelectorAll('.licinio-events-list');
 
 	if (!containers.length) {
 		return;

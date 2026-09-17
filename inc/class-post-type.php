@@ -1,12 +1,12 @@
 <?php
 
-namespace MfCalendar;
+namespace LicinioEventCalendar;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Register the mf_event custom post type, its meta keys, and the
- * mf_event_categoy taxonomy.
+ * Register the licinio_event custom post type, its meta keys, and the
+ * licinio_event_category taxonomy.
  */
 class PostType {
 
@@ -30,30 +30,30 @@ class PostType {
 		add_action('init', [self::class, 'register_taxonomy']);
 		add_action('init', [self::class, 'register_meta']);
 		add_action('add_meta_boxes', [self::class, 'add_poster_metabox']);
-		add_action('save_post_mf_event', [self::class, 'save_poster_meta']);
+		add_action('save_post_licinio_event', [self::class, 'save_poster_meta']);
 		add_action('admin_enqueue_scripts', [self::class, 'enqueue_media']);
-		add_filter('manage_mf_event_posts_columns', [self::class, 'admin_columns']);
-		add_action('manage_mf_event_posts_custom_column', [self::class, 'admin_column_data'], 10, 2);
+		add_filter('manage_licinio_event_posts_columns', [self::class, 'admin_columns']);
+		add_action('manage_licinio_event_posts_custom_column', [self::class, 'admin_column_data'], 10, 2);
 	}
 
 	/**
-	 * Register the mf_event custom post type.
+	 * Register the licinio_event custom post type.
 	 */
 	public static function register_post_type(): void {
-		register_post_type('mf_event', [
+		register_post_type('licinio_event', [
 			'labels'       => [
-				'name'               => __('Events', 'mf-calendar'),
-				'singular_name'      => __('Event', 'mf-calendar'),
-				'add_new'            => __('Add New', 'mf-calendar'),
-				'add_new_item'       => __('Add New Event', 'mf-calendar'),
-				'edit_item'          => __('Edit Event', 'mf-calendar'),
-				'new_item'           => __('New Event', 'mf-calendar'),
-				'view_item'          => __('View Event', 'mf-calendar'),
-				'search_items'       => __('Search Events', 'mf-calendar'),
-				'not_found'          => __('No events found', 'mf-calendar'),
-				'not_found_in_trash' => __('No events found in Trash', 'mf-calendar'),
-				'all_items'          => __('All Events', 'mf-calendar'),
-				'menu_name'          => __('Events', 'mf-calendar'),
+				'name'               => __('Events', 'licinio-event-calendar'),
+				'singular_name'      => __('Event', 'licinio-event-calendar'),
+				'add_new'            => __('Add New', 'licinio-event-calendar'),
+				'add_new_item'       => __('Add New Event', 'licinio-event-calendar'),
+				'edit_item'          => __('Edit Event', 'licinio-event-calendar'),
+				'new_item'           => __('New Event', 'licinio-event-calendar'),
+				'view_item'          => __('View Event', 'licinio-event-calendar'),
+				'search_items'       => __('Search Events', 'licinio-event-calendar'),
+				'not_found'          => __('No events found', 'licinio-event-calendar'),
+				'not_found_in_trash' => __('No events found in Trash', 'licinio-event-calendar'),
+				'all_items'          => __('All Events', 'licinio-event-calendar'),
+				'menu_name'          => __('Events', 'licinio-event-calendar'),
 			],
 			'public'       => true,
 			'supports'     => ['title', 'editor', 'thumbnail', 'excerpt'],
@@ -64,20 +64,20 @@ class PostType {
 	}
 
 	/**
-	 * Register the mf_event_categoy taxonomy for mf_event.
+	 * Register the licinio_event_category taxonomy for licinio_event.
 	 */
 	public static function register_taxonomy(): void {
-		register_taxonomy('mf_event_categoy', 'mf_event', [
+		register_taxonomy('licinio_event_category', 'licinio_event', [
 			'labels'       => [
-				'name'              => __('Event Categories', 'mf-calendar'),
-				'singular_name'     => __('Event Category', 'mf-calendar'),
-				'search_items'      => __('Search Event Categories', 'mf-calendar'),
-				'all_items'         => __('All Event Categories', 'mf-calendar'),
-				'edit_item'         => __('Edit Event Category', 'mf-calendar'),
-				'update_item'       => __('Update Event Category', 'mf-calendar'),
-				'add_new_item'      => __('Add New Event Category', 'mf-calendar'),
-				'new_item_name'     => __('New Event Category Name', 'mf-calendar'),
-				'menu_name'         => __('Event Categories', 'mf-calendar'),
+				'name'              => __('Event Categories', 'licinio-event-calendar'),
+				'singular_name'     => __('Event Category', 'licinio-event-calendar'),
+				'search_items'      => __('Search Event Categories', 'licinio-event-calendar'),
+				'all_items'         => __('All Event Categories', 'licinio-event-calendar'),
+				'edit_item'         => __('Edit Event Category', 'licinio-event-calendar'),
+				'update_item'       => __('Update Event Category', 'licinio-event-calendar'),
+				'add_new_item'      => __('Add New Event Category', 'licinio-event-calendar'),
+				'new_item_name'     => __('New Event Category Name', 'licinio-event-calendar'),
+				'menu_name'         => __('Event Categories', 'licinio-event-calendar'),
 			],
 			'hierarchical' => true,
 			'public'       => true,
@@ -87,18 +87,18 @@ class PostType {
 	}
 
 	/**
-	 * Register meta keys for the mf_event post type.
+	 * Register meta keys for the licinio_event post type.
 	 */
 	public static function register_meta(): void {
 		$meta_keys = [
-			'_mf_event_start_date',
-			'_mf_event_end_date',
-			'_mf_event_location',
-			'_mf_event_booked_count',
-			'_mf_event_max_attendees',
-			'_mf_event_image_id',
-			'_mf_event_cf7_form_id',
-			'_mf_event_poster_id',
+			'_licinio_event_start_date',
+			'_licinio_event_end_date',
+			'_licinio_event_location',
+			'_licinio_event_booked_count',
+			'_licinio_event_max_attendees',
+			'_licinio_event_image_id',
+			'_licinio_event_cf7_form_id',
+			'_licinio_event_poster_id',
 		];
 
 		$args = [
@@ -109,7 +109,7 @@ class PostType {
 		];
 
 		foreach ($meta_keys as $key) {
-			register_post_meta('mf_event', $key, $args);
+			register_post_meta('licinio_event', $key, $args);
 		}
 	}
 
@@ -118,24 +118,24 @@ class PostType {
 	 */
 	public static function enqueue_media(): void {
 		$screen = get_current_screen();
-		if (!$screen || 'mf_event' !== $screen->post_type || 'post' !== $screen->base) {
+		if (!$screen || 'licinio_event' !== $screen->post_type || 'post' !== $screen->base) {
 			return;
 		}
 
 		wp_enqueue_media();
 		wp_enqueue_script(
-			'mf-calendar-admin-poster',
-			plugins_url('js/admin-poster.js', MF_CALENDAR_FILE),
+			'licinio-event-calendar-admin-poster',
+			plugins_url('js/admin-poster.js', LICINIO_FILE),
 			['jquery'],
-			MF_CALENDAR_VERSION,
+			LICINIO_VERSION,
 			true
 		);
-		wp_localize_script('mf-calendar-admin-poster', 'mfCalendarPoster', [
-			'title'  => __('Select Event Poster', 'mf-calendar'),
-			'button' => __('Use as Poster', 'mf-calendar'),
-			'change' => __('Change Poster', 'mf-calendar'),
-			'set'    => __('Set Poster', 'mf-calendar'),
-			'remove' => __('Remove', 'mf-calendar'),
+		wp_localize_script('licinio-event-calendar-admin-poster', 'licinioCalendarPoster', [
+			'title'  => __('Select Event Poster', 'licinio-event-calendar'),
+			'button' => __('Use as Poster', 'licinio-event-calendar'),
+			'change' => __('Change Poster', 'licinio-event-calendar'),
+			'set'    => __('Set Poster', 'licinio-event-calendar'),
+			'remove' => __('Remove', 'licinio-event-calendar'),
 		]);
 	}
 
@@ -144,10 +144,10 @@ class PostType {
 	 */
 	public static function add_poster_metabox(): void {
 		add_meta_box(
-			'mf_event_poster_metabox',
-			__('Event Poster', 'mf-calendar'),
+			'licinio_event_poster_metabox',
+			__('Event Poster', 'licinio-event-calendar'),
 			[self::class, 'render_poster_metabox'],
-			'mf_event',
+			'licinio_event',
 			'side',
 			'low'
 		);
@@ -161,23 +161,23 @@ class PostType {
 	 * @param \WP_Post $post
 	 */
 	public static function render_poster_metabox(\WP_Post $post): void {
-		wp_nonce_field('mf_event_poster_metabox', 'mf_event_poster_metabox_nonce');
+		wp_nonce_field('licinio_event_poster_metabox', 'licinio_event_poster_metabox_nonce');
 
-		$poster_id = get_post_meta($post->ID, '_mf_event_poster_id', true);
+		$poster_id = get_post_meta($post->ID, '_licinio_event_poster_id', true);
 		$poster_url = $poster_id ? wp_get_attachment_url((int) $poster_id) : '';
-		$btn_text = $poster_id ? __('Change Poster', 'mf-calendar') : __('Set Poster', 'mf-calendar');
+		$btn_text = $poster_id ? __('Change Poster', 'licinio-event-calendar') : __('Set Poster', 'licinio-event-calendar');
 		?>
-		<div class="mf-poster-wrapper">
-			<div class="mf-poster-preview" style="margin-bottom:8px;max-width:100%;">
+		<div class="licinio-poster-wrapper">
+			<div class="licinio-poster-preview" style="margin-bottom:8px;max-width:100%;">
 				<?php if ($poster_url) : ?>
 					<img src="<?php echo esc_url($poster_url); ?>" style="max-width:100%;height:auto;" alt="" />
 				<?php endif; ?>
 			</div>
 			<p>
-				<input type="hidden" name="mf_event_poster_id" id="mf_event_poster_id" value="<?php echo esc_attr($poster_id); ?>" />
-				<button type="button" class="button mf-poster-upload" id="mf_poster_upload_btn"><?php echo esc_html($btn_text); ?></button>
+				<input type="hidden" name="licinio_event_poster_id" id="licinio_event_poster_id" value="<?php echo esc_attr($poster_id); ?>" />
+				<button type="button" class="button licinio-poster-upload" id="licinio_poster_upload_btn"><?php echo esc_html($btn_text); ?></button>
 				<?php if ($poster_id) : ?>
-					<button type="button" class="button mf-poster-remove" id="mf_poster_remove_btn"><?php esc_html_e('Remove', 'mf-calendar'); ?></button>
+					<button type="button" class="button licinio-poster-remove" id="licinio_poster_remove_btn"><?php esc_html_e('Remove', 'licinio-event-calendar'); ?></button>
 				<?php endif; ?>
 			</p>
 		</div>
@@ -190,8 +190,8 @@ class PostType {
 	 * @param int $post_id
 	 */
 	public static function save_poster_meta(int $post_id): void {
-		if (!isset($_POST['mf_event_poster_metabox_nonce'])
-			|| !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['mf_event_poster_metabox_nonce'])), 'mf_event_poster_metabox')) {
+		if (!isset($_POST['licinio_event_poster_metabox_nonce'])
+			|| !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['licinio_event_poster_metabox_nonce'])), 'licinio_event_poster_metabox')) {
 			return;
 		}
 
@@ -203,24 +203,24 @@ class PostType {
 			return;
 		}
 
-		if (isset($_POST['mf_event_poster_id'])) {
-			$poster_id = absint(wp_unslash($_POST['mf_event_poster_id']));
+		if (isset($_POST['licinio_event_poster_id'])) {
+			$poster_id = absint(wp_unslash($_POST['licinio_event_poster_id']));
 			if (0 === $poster_id) {
-				delete_post_meta($post_id, '_mf_event_poster_id');
+				delete_post_meta($post_id, '_licinio_event_poster_id');
 			} else {
-				update_post_meta($post_id, '_mf_event_poster_id', $poster_id);
+				update_post_meta($post_id, '_licinio_event_poster_id', $poster_id);
 			}
 		}
 	}
 
 	/**
-	 * Add 'Booked / Capacity' column to the mf_event post list.
+	 * Add 'Booked / Capacity' column to the licinio_event post list.
 	 *
 	 * @param array $columns
 	 * @return array
 	 */
 	public static function admin_columns(array $columns): array {
-		$columns['mf_event_booked'] = __('Booked / Capacity', 'mf-calendar');
+		$columns['licinio_event_booked'] = __('Booked / Capacity', 'licinio-event-calendar');
 		return $columns;
 	}
 
@@ -231,12 +231,12 @@ class PostType {
 	 * @param int    $post_id
 	 */
 	public static function admin_column_data(string $column, int $post_id): void {
-		if ('mf_event_booked' !== $column) {
+		if ('licinio_event_booked' !== $column) {
 			return;
 		}
 
-		$booked = (int) get_post_meta($post_id, '_mf_event_booked_count', true);
-		$max    = (int) get_post_meta($post_id, '_mf_event_max_attendees', true);
+		$booked = (int) get_post_meta($post_id, '_licinio_event_booked_count', true);
+		$max    = (int) get_post_meta($post_id, '_licinio_event_max_attendees', true);
 
 		if ($max > 0) {
 			echo esc_html(sprintf('%d / %d', $booked, $max));

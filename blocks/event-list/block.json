@@ -1,12 +1,12 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "mf/event-list",
-	"title": "MF Event List",
+	"name": "licinio/event-list",
+	"title": "Licinio Event List",
 	"icon": "list-view",
 	"category": "widgets",
 	"description": "Display a list of upcoming events.",
-	"keywords": [ "events", "list", "mf" ],
+	"keywords": [ "events", "list", "licinio" ],
 	"editorScript": "file:./editor.js",
 	"editorStyle": "file:../style.css",
 	"viewScript": "file:./view.js",
@@ -51,5 +51,5 @@
 		"color": { "background": true, "text": true },
 		"typography": { "fontSize": true, "lineHeight": true }
 	},
-	"textdomain": "mf-calendar"
+	"textdomain": "licinio-event-calendar"
 }

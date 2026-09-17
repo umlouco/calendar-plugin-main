@@ -1,5 +1,5 @@
 /**
- * MF Calendar Block – Frontend view script.
+ * Licinio Event Calendar Block – Frontend view script.
  *
  * Initialises a FullCalendar v6 instance on the block container,
  * fetching events from the REST API endpoint.
@@ -7,14 +7,14 @@
 (function () {
 	'use strict';
 
-	var containers = document.querySelectorAll('.mf-calendar-block');
+	var containers = document.querySelectorAll('.licinio-event-calendar-block');
 	if (!containers.length) {
 		return;
 	}
 
 	function initCalendarBlock(container) {
 
-	var data = Object.assign({}, window.mfCalendarBlock || {}, {
+	var data = Object.assign({}, window.licinioCalendarBlock || {}, {
 		category: container.getAttribute('data-category') || '',
 		period: container.getAttribute('data-period') || 'week',
 		postType: container.getAttribute('data-post-type') || '',
@@ -63,7 +63,7 @@
 		dayMaxEvents: true,
 		eventClassNames: function (arg) {
 			if (arg.event.extendedProps.is_full) {
-				return ['mf-fc-event-fully-booked'];
+				return ['licinio-fc-event-fully-booked'];
 			}
 			return [];
 		},

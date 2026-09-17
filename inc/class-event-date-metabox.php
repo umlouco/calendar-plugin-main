@@ -1,13 +1,13 @@
 <?php
 
-namespace MfCalendar;
+namespace LicinioEventCalendar;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Add an 'Event Date' metabox to all public post types.
  *
- * Stores start and end dates in _mf_event_start_date and _mf_event_end_date
+ * Stores start and end dates in _licinio_event_start_date and _licinio_event_end_date
  * post meta, using WP's built-in datepicker.
  */
 class EventDateMetabox {
@@ -39,7 +39,7 @@ class EventDateMetabox {
 		wp_enqueue_script('jquery-ui-datepicker');
 		wp_add_inline_script(
 			'jquery-ui-datepicker',
-			"jQuery(function ($) { $('.mf-event-datepicker').datepicker({ dateFormat: 'yy-mm-dd' }); });"
+			"jQuery(function ($) { $('.licinio-event-datepicker').datepicker({ dateFormat: 'yy-mm-dd' }); });"
 		);
 	}
 
@@ -51,8 +51,8 @@ class EventDateMetabox {
 
 		foreach ($post_types as $post_type) {
 			add_meta_box(
-				'mf_event_date_metabox',
-				__('Event Date', 'mf-calendar'),
+				'licinio_event_date_metabox',
+				__('Event Date', 'licinio-event-calendar'),
 				[self::class, 'render_meta_box'],
 				$post_type,
 				'side',
@@ -67,26 +67,26 @@ class EventDateMetabox {
 	 * @param \WP_Post $post
 	 */
 	public static function render_meta_box(\WP_Post $post): void {
-		wp_nonce_field('mf_event_date_metabox', 'mf_event_date_metabox_nonce');
+		wp_nonce_field('licinio_event_date_metabox', 'licinio_event_date_metabox_nonce');
 
-		$start_date = get_post_meta($post->ID, '_mf_event_start_date', true);
-		$end_date   = get_post_meta($post->ID, '_mf_event_end_date', true);
+		$start_date = get_post_meta($post->ID, '_licinio_event_start_date', true);
+		$end_date   = get_post_meta($post->ID, '_licinio_event_end_date', true);
 		?>
 		<p>
-			<label for="mf_event_start_date"><?php esc_html_e('Start Date', 'mf-calendar'); ?></label><br>
+			<label for="licinio_event_start_date"><?php esc_html_e('Start Date', 'licinio-event-calendar'); ?></label><br>
 			<input type="text"
-				id="mf_event_start_date"
-				name="mf_event_start_date"
-				class="mf-event-datepicker"
+				id="licinio_event_start_date"
+				name="licinio_event_start_date"
+				class="licinio-event-datepicker"
 				value="<?php echo esc_attr($start_date); ?>"
 				autocomplete="off" />
 		</p>
 		<p>
-			<label for="mf_event_end_date"><?php esc_html_e('End Date', 'mf-calendar'); ?></label><br>
+			<label for="licinio_event_end_date"><?php esc_html_e('End Date', 'licinio-event-calendar'); ?></label><br>
 			<input type="text"
-				id="mf_event_end_date"
-				name="mf_event_end_date"
-				class="mf-event-datepicker"
+				id="licinio_event_end_date"
+				name="licinio_event_end_date"
+				class="licinio-event-datepicker"
 				value="<?php echo esc_attr($end_date); ?>"
 				autocomplete="off" />
 		</p>
@@ -100,8 +100,8 @@ class EventDateMetabox {
 	 */
 	public static function save_meta(int $post_id): void {
 		// Security check – nonce.
-		if (!isset($_POST['mf_event_date_metabox_nonce'])
-			|| !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['mf_event_date_metabox_nonce'])), 'mf_event_date_metabox')) {
+		if (!isset($_POST['licinio_event_date_metabox_nonce'])
+			|| !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['licinio_event_date_metabox_nonce'])), 'licinio_event_date_metabox')) {
 			return;
 		}
 
@@ -116,13 +116,13 @@ class EventDateMetabox {
 		}
 
 		// Save start date.
-		if (isset($_POST['mf_event_start_date'])) {
-			update_post_meta($post_id, '_mf_event_start_date', sanitize_text_field(wp_unslash($_POST['mf_event_start_date'])));
+		if (isset($_POST['licinio_event_start_date'])) {
+			update_post_meta($post_id, '_licinio_event_start_date', sanitize_text_field(wp_unslash($_POST['licinio_event_start_date'])));
 		}
 
 		// Save end date.
-		if (isset($_POST['mf_event_end_date'])) {
-			update_post_meta($post_id, '_mf_event_end_date', sanitize_text_field(wp_unslash($_POST['mf_event_end_date'])));
+		if (isset($_POST['licinio_event_end_date'])) {
+			update_post_meta($post_id, '_licinio_event_end_date', sanitize_text_field(wp_unslash($_POST['licinio_event_end_date'])));
 		}
 	}
 }

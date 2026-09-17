@@ -1,33 +1,33 @@
 <?php
 
-namespace MfCalendar;
+namespace LicinioEventCalendar;
 
 /**
- * Plugin Name:       MF Calendar
- * Plugin URI:        https://mario-flores.com/plugins/mf-calendar/
+ * Plugin Name:       Licinio Event Calendar
+ * Plugin URI:        https://mario-flores.com/plugins/licinio-event-calendar/
  * Description:       Event calendar, event list, category view and timeline blocks, with optional Contact Form 7 booking.
- * Version:           2.4.0
+ * Version:           2.5.0
  * Requires at least: 7.0
  * Requires PHP:      8.0
  * Author:            Mario Flores
  * Author URI:        https://mario-flores.com
  * License:           GPL v2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       mf-calendar
+ * Text Domain:       licinio-event-calendar
  * Domain Path:       /languages
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MF_CALENDAR_VERSION', '2.4.0' );
-define( 'MF_CALENDAR_FILE', __FILE__ );
+define( 'LICINIO_VERSION', '2.5.0' );
+define( 'LICINIO_FILE', __FILE__ );
 
 // Load shared helper functions.
 require_once __DIR__ . '/inc/helpers.php';
 
 // Register both Gutenberg blocks and backwards-compatible shortcodes.
 require_once __DIR__ . '/inc/class-shortcodes.php';
-\MfCalendar\Shortcodes::init();
+\LicinioEventCalendar\Shortcodes::init();
 
 // Render dynamic block previews in the Gutenberg editor.
 require_once __DIR__ . '/inc/class-editor-preview.php';
@@ -58,7 +58,7 @@ CF7Integration::init();
 require_once __DIR__ . '/inc/class-admin-settings.php';
 AdminSettings::init();
 
-function getPosts($start, $end, $period, $post_type, $terms)
+function get_event_posts($start, $end, $period, $post_type, $terms)
 {
     // Resolve date range timestamps.
     if (empty($start)) {

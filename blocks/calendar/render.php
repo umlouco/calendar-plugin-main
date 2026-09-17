@@ -1,44 +1,44 @@
 <?php
 /**
- * Render callback template for the MF Calendar block.
+ * Render callback template for the Licinio Event Calendar block.
  *
  * Outputs a <div> container for FullCalendar v6 and enqueues the
  * necessary scripts / styles on the frontend.
  *
- * @package MfCalendar
+ * @package LicinioEventCalendar
  *
  * @var array $attributes Block attributes (category, period, post_type).
  */
 
-namespace MfCalendar;
+namespace LicinioEventCalendar;
 
 defined( 'ABSPATH' ) || exit;
 
 // Enqueue FullCalendar v6 bundle (JS + CSS injected at runtime).
 wp_enqueue_script(
-	'mf-fullcalendar',
-	plugins_url('js/fullcalendar.min.js', MF_CALENDAR_FILE),
+	'licinio-fullcalendar',
+	plugins_url('js/fullcalendar.min.js', LICINIO_FILE),
 	[],
-	'6.1.15',
+	'6.1.21',
 	true
 );
 
 // Enqueue the block view script that bootstraps FullCalendar.
 wp_enqueue_script(
-	'mf-calendar-block-view',
-	plugins_url('blocks/calendar/view.js', MF_CALENDAR_FILE),
-	['mf-fullcalendar'],
-	MF_CALENDAR_VERSION,
+	'licinio-event-calendar-block-view',
+	plugins_url('blocks/calendar/view.js', LICINIO_FILE),
+	['licinio-fullcalendar'],
+	LICINIO_VERSION,
 	true
 );
 
 // Pass shared settings and the REST URL to the view script. Per-instance
 // attributes are read from the wrapper's data-* attributes.
 wp_localize_script(
-	'mf-calendar-block-view',
-	'mfCalendarBlock',
+	'licinio-event-calendar-block-view',
+	'licinioCalendarBlock',
 	[
-		'restUrl'     => esc_url_raw(rest_url('mf-calendar/v1/events')),
+		'restUrl'     => esc_url_raw(rest_url('licinio-event-calendar/v1/events')),
 		'nonce'       => wp_create_nonce('wp_rest'),
 		'category'    => esc_attr($attributes['category'] ?? ''),
 		'period'      => esc_attr($attributes['period'] ?? 'week'),
@@ -47,21 +47,21 @@ wp_localize_script(
 		'locale'      => strtolower((string) strtok(get_locale(), '_')),
 		'timeZone'    => get_calendar_timezone(),
 		'buttonText'  => [
-			'today' => __('Today', 'mf-calendar'),
-			'month' => __('Month', 'mf-calendar'),
-			'week'  => __('Week', 'mf-calendar'),
-			'day'   => __('Day', 'mf-calendar'),
-			'list'  => __('List', 'mf-calendar'),
+			'today' => __('Today', 'licinio-event-calendar'),
+			'month' => __('Month', 'licinio-event-calendar'),
+			'week'  => __('Week', 'licinio-event-calendar'),
+			'day'   => __('Day', 'licinio-event-calendar'),
+			'list'  => __('List', 'licinio-event-calendar'),
 		],
 		'initialDate' => current_time('Y-m-d'),
 	]
 );
 
 $wrapper_attributes = get_block_wrapper_attributes([
-	'id'              => wp_unique_id('mf-calendar-block-'),
-	'class'           => 'mf-calendar-block',
+	'id'              => wp_unique_id('licinio-event-calendar-block-'),
+	'class'           => 'licinio-event-calendar-block',
 	'role'            => 'region',
-	'aria-label'      => __('Event Calendar', 'mf-calendar'),
+	'aria-label'      => __('Event Calendar', 'licinio-event-calendar'),
 	'data-category'   => (string) ($attributes['category'] ?? ''),
 	'data-period'     => (string) ($attributes['period'] ?? 'week'),
 	'data-post-type'  => (string) ($attributes['post_type'] ?? ''),

@@ -1,6 +1,6 @@
 <?php
 
-namespace MfCalendar;
+namespace LicinioEventCalendar;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -8,16 +8,16 @@ defined( 'ABSPATH' ) || exit;
 class Shortcodes {
 
 	public static function init(): void {
-		add_shortcode('mf_calendar', [self::class, 'calendar']);
-		add_shortcode('mf_event_list', [self::class, 'event_list']);
-		add_shortcode('mf_category_view', [self::class, 'category_view']);
-		add_shortcode('mf_event_category_view', [self::class, 'category_view']);
-		add_shortcode('mf_timeline', [self::class, 'timeline']);
-		add_shortcode('mf_event_timeline', [self::class, 'timeline']);
+		add_shortcode('licinio_calendar', [self::class, 'calendar']);
+		add_shortcode('licinio_event_list', [self::class, 'event_list']);
+		add_shortcode('licinio_category_view', [self::class, 'category_view']);
+		add_shortcode('licinio_event_category_view', [self::class, 'category_view']);
+		add_shortcode('licinio_timeline', [self::class, 'timeline']);
+		add_shortcode('licinio_event_timeline', [self::class, 'timeline']);
 	}
 
 	private static function common_atts(array $atts, array $defaults): array {
-		return shortcode_atts($defaults, $atts, 'mf_calendar');
+		return shortcode_atts($defaults, $atts, 'licinio_calendar');
 	}
 
 	public static function calendar($atts = []): string {

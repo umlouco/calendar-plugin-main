@@ -1,5 +1,5 @@
 /**
- * MF Category View – Frontend view script.
+ * Licinio Category View – Frontend view script.
  *
  * Manages the category selector dropdown, toggles between FullCalendar
  * and list views, and re-fetches events from the REST API when the
@@ -8,14 +8,14 @@
 (function () {
 	'use strict';
 
-	var containers = document.querySelectorAll('.mf-category-view-block');
+	var containers = document.querySelectorAll('.licinio-category-view-block');
 	if (!containers.length) {
 		return;
 	}
 
 	function initCategoryView(container) {
 
-	var data = Object.assign({}, window.mfCategoryViewBlock || {}, {
+	var data = Object.assign({}, window.licinioCategoryViewBlock || {}, {
 		category: container.getAttribute('data-category') || '',
 		period: container.getAttribute('data-period') || 'month',
 		postType: container.getAttribute('data-post-type') || '',
@@ -27,10 +27,10 @@
 	var i18n = data.i18n || {};
 
 	/* ---------- DOM refs ---------- */
-	var selectEl      = container.querySelector('.mf-category-view-select');
-	var toggleBtns    = container.querySelectorAll('.mf-toggle-btn');
-	var calendarEl    = container.querySelector('.mf-category-view-calendar');
-	var listEl        = container.querySelector('.mf-category-view-list');
+	var selectEl      = container.querySelector('.licinio-category-view-select');
+	var toggleBtns    = container.querySelectorAll('.licinio-toggle-btn');
+	var calendarEl    = container.querySelector('.licinio-category-view-calendar');
+	var listEl        = container.querySelector('.licinio-category-view-list');
 	var currentView   = 'calendar'; // calendar | list
 	if (selectEl && data.category) {
 		selectEl.value = data.category;
@@ -90,7 +90,7 @@
 		}
 
 		if (!events || !events.length) {
-			listEl.innerHTML = '<div class="mf-events-list mf-events-list--empty">' +
+			listEl.innerHTML = '<div class="licinio-events-list licinio-events-list--empty">' +
 				'<p>' + escHtml(i18n.noEvents || 'No events found.') + '</p>' +
 				'</div>';
 			return;
@@ -107,7 +107,7 @@
 		});
 
 		var sortedDates = Object.keys(groups).sort();
-		var html = '<div class="mf-events-list">';
+		var html = '<div class="licinio-events-list">';
 
 		sortedDates.forEach(function (dateKey) {
 			var dateObj = new Date(dateKey + 'T00:00:00');
@@ -116,14 +116,14 @@
 			var year    = dateObj.getFullYear();
 			var weekday = dateObj.toLocaleString(data.locale || undefined, { weekday: 'long' });
 
-			html += '<div class="mf-events-list-date-group">';
-			html += '<h3 class="mf-events-list-date-heading">';
-			html += '<span class="mf-events-list-date-day">' + day + '</span>';
-			html += '<span class="mf-events-list-date-month">' + month + '</span>';
-			html += '<span class="mf-events-list-date-year">' + year + '</span>';
-			html += '<span class="mf-events-list-date-weekday">' + weekday + '</span>';
+			html += '<div class="licinio-events-list-date-group">';
+			html += '<h3 class="licinio-events-list-date-heading">';
+			html += '<span class="licinio-events-list-date-day">' + day + '</span>';
+			html += '<span class="licinio-events-list-date-month">' + month + '</span>';
+			html += '<span class="licinio-events-list-date-year">' + year + '</span>';
+			html += '<span class="licinio-events-list-date-weekday">' + weekday + '</span>';
 			html += '</h3>';
-			html += '<div class="mf-events-list-items">';
+			html += '<div class="licinio-events-list-items">';
 
 			groups[dateKey].forEach(function (ev) {
 				var timeStr = '';
@@ -132,22 +132,22 @@
 					timeStr = t.toLocaleTimeString(data.locale || undefined, { hour: '2-digit', minute: '2-digit' });
 				}
 				var fullClass = ev.is_full ? ' fully-booked' : '';
-				html += '<article class="mf-events-list-item' + fullClass + '">';
-				html += '<div class="mf-events-list-item-body">';
+				html += '<article class="licinio-events-list-item' + fullClass + '">';
+				html += '<div class="licinio-events-list-item-body">';
 				if (ev.is_full) {
-					html += '<span class="mf-events-list-item-badge fully-booked">' + escHtml(i18n.fullyBooked || 'Fully Booked') + '</span>';
+					html += '<span class="licinio-events-list-item-badge fully-booked">' + escHtml(i18n.fullyBooked || 'Fully Booked') + '</span>';
 				}
-				html += '<h4 class="mf-events-list-item-title">';
+				html += '<h4 class="licinio-events-list-item-title">';
 				if (ev.url) {
 					html += '<a href="' + escHtml(ev.url).replace(/"/g, '&quot;') + '">' + escHtml(ev.title) + '</a>';
 				} else {
 					html += escHtml(ev.title);
 				}
 				html += '</h4>';
-				html += '<div class="mf-events-list-item-meta">';
-				html += '<span class="mf-events-list-item-date">' + dateObj.toLocaleDateString(data.locale || undefined, { year: 'numeric', month: 'long', day: 'numeric' }) + '</span>';
+				html += '<div class="licinio-events-list-item-meta">';
+				html += '<span class="licinio-events-list-item-date">' + dateObj.toLocaleDateString(data.locale || undefined, { year: 'numeric', month: 'long', day: 'numeric' }) + '</span>';
 				if (timeStr && timeStr !== '00:00') {
-					html += '<span class="mf-events-list-item-time">' + timeStr + '</span>';
+					html += '<span class="licinio-events-list-item-time">' + timeStr + '</span>';
 				}
 				html += '</div>';
 				html += '</div>';
@@ -243,7 +243,7 @@
 			dayMaxEvents: true,
 			eventClassNames: function (arg) {
 				if (arg.event.extendedProps.is_full) {
-					return ['mf-fc-event-fully-booked'];
+					return ['licinio-fc-event-fully-booked'];
 				}
 				return [];
 			},

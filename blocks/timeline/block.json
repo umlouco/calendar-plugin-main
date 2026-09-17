@@ -1,12 +1,12 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "mf/event-timeline",
-	"title": "MF Timeline",
+	"name": "licinio/event-timeline",
+	"title": "Licinio Timeline",
 	"icon": "editor-ol",
 	"category": "widgets",
 	"description": "Display events in a horizontal timeline with slot-based booking cards.",
-	"keywords": [ "events", "timeline", "booking", "mf" ],
+	"keywords": [ "events", "timeline", "booking", "licinio" ],
 	"editorScript": "file:./editor.js",
 	"editorStyle": "file:../style.css",
 	"attributes": {
@@ -42,5 +42,5 @@
 		"color": { "background": true, "text": true },
 		"typography": { "fontSize": true, "lineHeight": true }
 	},
-	"textdomain": "mf-calendar"
+	"textdomain": "licinio-event-calendar"
 }

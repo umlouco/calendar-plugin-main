@@ -1,5 +1,5 @@
 /**
- * MF Timeline Block – Frontend View Script
+ * Licinio Timeline Block – Frontend View Script
  *
  * Handles horizontal scroll, card interactions, and "Book Now"
  * click-to-scroll behaviour that navigates to or opens the
@@ -8,7 +8,7 @@
 (function (window, document) {
 	'use strict';
 
-	var containers = document.querySelectorAll('.mf-timeline');
+	var containers = document.querySelectorAll('.licinio-timeline');
 
 	if (!containers.length) {
 		return;
@@ -17,12 +17,12 @@
 	/**
 	 * Initialise one timeline block instance.
 	 *
-	 * @param {HTMLElement} container The top-level .mf-timeline element.
+	 * @param {HTMLElement} container The top-level .licinio-timeline element.
 	 */
 	function initTimeline(container) {
-		var track    = container.querySelector('.mf-timeline-track');
-		var cards    = container.querySelectorAll('.mf-timeline-card');
-		var bookBtns = container.querySelectorAll('.mf-timeline-card-book');
+		var track    = container.querySelector('.licinio-timeline-track');
+		var cards    = container.querySelectorAll('.licinio-timeline-card');
+		var bookBtns = container.querySelectorAll('.licinio-timeline-card-book');
 
 		if (!track) {
 			return;
@@ -52,17 +52,17 @@
 			isDown     = true;
 			startX     = e.pageX - track.offsetLeft;
 			scrollLeft = track.scrollLeft;
-			track.classList.add('mf-timeline-grabbing');
+			track.classList.add('licinio-timeline-grabbing');
 		});
 
 		track.addEventListener('mouseleave', function () {
 			isDown = false;
-			track.classList.remove('mf-timeline-grabbing');
+			track.classList.remove('licinio-timeline-grabbing');
 		});
 
 		track.addEventListener('mouseup', function () {
 			isDown = false;
-			track.classList.remove('mf-timeline-grabbing');
+			track.classList.remove('licinio-timeline-grabbing');
 		});
 
 		track.addEventListener('mousemove', function (e) {
