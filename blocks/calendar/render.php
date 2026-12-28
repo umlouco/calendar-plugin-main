@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 // Enqueue FullCalendar v6 bundle (JS + CSS injected at runtime).
 wp_enqueue_script(
 	'licinio-fullcalendar',
-	plugins_url('js/fullcalendar.min.js', LICINIO_FILE),
+	plugins_url('js/fullcalendar.min.js', LICINIO_EVENT_CALENDAR_FILE),
 	[],
 	'6.1.21',
 	true
@@ -26,9 +26,9 @@ wp_enqueue_script(
 // Enqueue the block view script that bootstraps FullCalendar.
 wp_enqueue_script(
 	'licinio-event-calendar-block-view',
-	plugins_url('blocks/calendar/view.js', LICINIO_FILE),
+	plugins_url('blocks/calendar/view.js', LICINIO_EVENT_CALENDAR_FILE),
 	['licinio-fullcalendar'],
-	LICINIO_VERSION,
+	LICINIO_EVENT_CALENDAR_VERSION,
 	true
 );
 

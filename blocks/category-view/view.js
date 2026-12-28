@@ -56,7 +56,11 @@
 			params.set('start', data.initialDate);
 		}
 
-		var url = data.restUrl + '?' + params.toString();
+		params.set('limit', data.maxEvents);
+		var url = new URL(data.restUrl, window.location.href);
+		params.forEach(function (value, key) {
+			url.searchParams.set(key, value);
+		});
 
 		fetch(url, {
 			headers: {

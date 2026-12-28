@@ -22,7 +22,7 @@ $post_type      = $attributes['post_type'] ?? '';
 $show_thumbnails = ! empty($attributes['show_thumbnails']);
 $period         = $attributes['period'] ?? 'month';
 
-$range_start = current_time( 'timestamp' );
+$range_start = time();
 $range_date  = ( new \DateTimeImmutable( '@' . $range_start ) )->setTimezone( wp_timezone() );
 switch ( $period ) {
 	case 'day':
@@ -41,82 +41,21 @@ switch ( $period ) {
 		$range_end = $range_date->modify( '+1 month' )->getTimestamp();
 }
 
-// --- Build WP_Query args with meta_query for event dates ---
-$args = [
-	'post_status'    => 'publish',
-	'posts_per_page' => -1,
-	'post_type'      => sanitize_event_post_types( $post_type ),
-	'meta_query'     => get_event_date_meta_query(), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-];
-
-// Category / taxonomy filter.
-if ( ! empty( $category ) ) {
-	$term_slugs = array_map( 'trim', explode( ',', $category ) );
-	$term_slugs = array_filter( $term_slugs );
-	if ( ! empty( $term_slugs ) ) {
-		$tax_query_terms = [];
-		$taxonomies      = get_taxonomies( [ 'public' => true ], 'names' );
-		foreach ( $term_slugs as $slug ) {
-			foreach ( $taxonomies as $tax ) {
-				$term = get_term_by( 'slug', $slug, $tax );
-				if ( $term ) {
-					$tax_query_terms[] = [
-						'taxonomy' => $tax,
-						'field'    => 'slug',
-						'terms'    => $slug,
-					];
-					break;
-				}
-			}
-		}
-		if ( ! empty( $tax_query_terms ) ) {
-			$tax_query_terms['relation'] = 'OR';
-			$args['tax_query']           = $tax_query_terms;
-		}
-	}
-}
-
-$query  = new \WP_Query( $args );
 $events = [];
-
-// Start-date meta keys in priority order (matches get_event_posts in main plugin).
-	$start_keys = get_event_start_meta_keys();
-
-// End-date meta keys in priority order.
-	$end_keys = get_event_end_meta_keys();
-
-foreach ( $query->posts as $post ) {
-	// Resolve start date.
-	$start_date = '';
-	foreach ( $start_keys as $key ) {
-		$val = get_post_meta( $post->ID, $key, true );
-		if ( ! empty( $val ) ) {
-			$start_date = $val;
-			break;
-		}
-	}
-	if ( empty( $start_date ) ) {
-		continue;
-	}
-
-	// Resolve end date.
-	$end_date = '';
-	foreach ( $end_keys as $key ) {
-		$val = get_post_meta( $post->ID, $key, true );
-		if ( ! empty( $val ) ) {
-			$end_date = $val;
-			break;
-		}
-	}
+$start_keys = $this->fields->get_event_start_meta_keys();
+$end_keys = $this->fields->get_event_end_meta_keys();
+foreach ( $this->query->published( $post_type, $category ) as $post ) {
+	$start_date = $this->fields->get_event_date_value( $post->ID, $start_keys );
+	$end_date = $this->fields->get_event_date_value( $post->ID, $end_keys );
 
 	// Resolve location.
 	$location = get_post_meta( $post->ID, '_licinio_event_location', true );
 
-	$start_ts    = event_date_to_timestamp( $start_date );
+	$start_ts    = $this->fields->event_date_to_timestamp( $start_date );
 	if ( null === $start_ts ) continue;
-	$end_ts      = event_date_to_timestamp( $end_date );
-	if ( $start_ts >= $range_end || ( null !== $end_ts && $end_ts < $range_start ) ) continue;
-	$date_obj    = new \DateTime();
+	$end_ts      = $this->fields->event_date_to_timestamp( $end_date );
+	if ( $start_ts >= $range_end || ( ( null !== $end_ts ? $end_ts : $start_ts ) < $range_start ) ) continue;
+	$date_obj    = new \DateTime('now', wp_timezone());
 	$date_obj->setTimestamp( $start_ts );
 	$date_key    = $date_obj->format( 'Y-m-d' );
 	$time_string = $date_obj->format( get_option( 'time_format', 'H:i' ) );
@@ -129,11 +68,11 @@ foreach ( $query->posts as $post ) {
 		'end_date'    => $end_date,
 		'location'    => $location,
 		'time'        => $time_string,
-		'poster_url'  => get_event_poster_url( $post->ID, 'medium' ),
+		'poster_url'  => $this->fields->get_event_poster_url( $post->ID, 'medium' ),
 		'thumbnail'   => get_the_post_thumbnail( $post->ID, 'medium' ),
 		'excerpt'     => get_the_excerpt( $post->ID ),
-		'is_full'     => is_event_full( $post->ID ),
-		'available'   => get_available_slots( $post->ID ),
+		'is_full'     => $this->fields->is_event_full( $post->ID ),
+		'available'   => $this->fields->get_available_slots( $post->ID ),
 		'max_slots'   => (int) get_post_meta( $post->ID, '_licinio_event_max_attendees', true ),
 	];
 }
@@ -169,9 +108,9 @@ $wrapper_attributes = get_block_wrapper_attributes([
 		<div class="licinio-events-list-date-group">
 			<h3 class="licinio-events-list-date-heading">
 				<span class="licinio-events-list-date-day"><?php echo esc_html( $date_label->format( 'j' ) ); ?></span>
-				<span class="licinio-events-list-date-month"><?php echo esc_html( $date_label->format( 'M' ) ); ?></span>
+				<span class="licinio-events-list-date-month"><?php echo esc_html( wp_date( 'M', $date_label->getTimestamp(), $date_label->getTimezone() ) ); ?></span>
 				<span class="licinio-events-list-date-year"><?php echo esc_html( $date_label->format( 'Y' ) ); ?></span>
-				<span class="licinio-events-list-date-weekday"><?php echo esc_html( $date_label->format( 'l' ) ); ?></span>
+				<span class="licinio-events-list-date-weekday"><?php echo esc_html( wp_date( 'l', $date_label->getTimestamp(), $date_label->getTimezone() ) ); ?></span>
 			</h3>
 			<div class="licinio-events-list-items">
 				<?php foreach ( $day_events as $event ) : ?>

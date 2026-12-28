@@ -11,5 +11,5 @@ return [
 		'wp-i18n',
 		'wp-server-side-render',
 	],
-	'version' => LICINIO_VERSION,
+	'version' => LICINIO_EVENT_CALENDAR_VERSION,
 ];

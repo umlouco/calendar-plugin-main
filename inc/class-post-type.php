@@ -9,6 +9,8 @@ defined( 'ABSPATH' ) || exit;
  * licinio_event_category taxonomy.
  */
 class PostType {
+	public function __construct(private EditorInput $input) {}
+
 
 	/** Register post types before flushing rewrite rules on activation. */
 	public static function activate(): void {
@@ -25,12 +27,12 @@ class PostType {
 	/**
 	 * Hook into WordPress.
 	 */
-	public static function init(): void {
+	public function init(): void {
 		add_action('init', [self::class, 'register_post_type']);
 		add_action('init', [self::class, 'register_taxonomy']);
 		add_action('init', [self::class, 'register_meta']);
 		add_action('add_meta_boxes', [self::class, 'add_poster_metabox']);
-		add_action('save_post_licinio_event', [self::class, 'save_poster_meta']);
+		add_action('save_post_licinio_event', [$this, 'save_poster_meta']);
 		add_action('admin_enqueue_scripts', [self::class, 'enqueue_media']);
 		add_filter('manage_licinio_event_posts_columns', [self::class, 'admin_columns']);
 		add_action('manage_licinio_event_posts_custom_column', [self::class, 'admin_column_data'], 10, 2);
@@ -125,9 +127,9 @@ class PostType {
 		wp_enqueue_media();
 		wp_enqueue_script(
 			'licinio-event-calendar-admin-poster',
-			plugins_url('js/admin-poster.js', LICINIO_FILE),
+			plugins_url('js/admin-poster.js', LICINIO_EVENT_CALENDAR_FILE),
 			['jquery'],
-			LICINIO_VERSION,
+			LICINIO_EVENT_CALENDAR_VERSION,
 			true
 		);
 		wp_localize_script('licinio-event-calendar-admin-poster', 'licinioCalendarPoster', [
@@ -189,22 +191,14 @@ class PostType {
 	 *
 	 * @param int $post_id
 	 */
-	public static function save_poster_meta(int $post_id): void {
-		if (!isset($_POST['licinio_event_poster_metabox_nonce'])
-			|| !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['licinio_event_poster_metabox_nonce'])), 'licinio_event_poster_metabox')) {
+	public function save_poster_meta(int $post_id): void {
+		if (!$this->input->authorized($post_id, 'licinio_event_poster_metabox')) {
 			return;
 		}
 
-		if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
-			return;
-		}
-
-		if (!current_user_can('edit_post', $post_id)) {
-			return;
-		}
-
-		if (isset($_POST['licinio_event_poster_id'])) {
-			$poster_id = absint(wp_unslash($_POST['licinio_event_poster_id']));
+		$value = $this->input->value('licinio_event_poster_id');
+		if (null !== $value) {
+			$poster_id = absint($value);
 			if (0 === $poster_id) {
 				delete_post_meta($post_id, '_licinio_event_poster_id');
 			} else {

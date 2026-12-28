@@ -7,8 +7,8 @@ Event calendar, event list, category view and timeline blocks for WordPress, wit
 
 ## Requirements
 
-- WordPress 7.0 or later
-- PHP 8.0 or later
+- WordPress 7.2 or later
+- PHP 8.3 or later
 - Contact Form 7 (optional, for event booking)
 
 ## Features

@@ -24,7 +24,7 @@ wp_enqueue_style(
 	'licinio-timeline',
 	plugins_url('css/licinio-timeline.css', $plugin_file),
 	[],
-	LICINIO_VERSION
+	LICINIO_EVENT_CALENDAR_VERSION
 );
 
 // Enqueue the view script.
@@ -32,7 +32,7 @@ wp_enqueue_script(
 	'licinio-timeline-block-view',
 	plugins_url('blocks/timeline/view.js', $plugin_file),
 	[],
-	LICINIO_VERSION,
+	LICINIO_EVENT_CALENDAR_VERSION,
 	true
 );
 
@@ -79,7 +79,7 @@ wp_localize_script(
 	<div class="licinio-timeline-track">
 		<?php if ( ! empty( $posts ) ) : ?>
 			<?php foreach ( $posts as $p ) :
-				$d = new \DateTime();
+				$d = new \DateTime('now', wp_timezone());
 					$start_timestamp = event_date_to_timestamp( $p['start_date'] );
 					if ( null === $start_timestamp ) continue;
 					$d->setTimestamp( $start_timestamp );
@@ -109,8 +109,8 @@ wp_localize_script(
 				>
 					<time class="licinio-timeline-card-date" datetime="<?php echo esc_attr( $d->format( 'Y-m-d' ) ); ?>">
 						<span class="licinio-timeline-card-day"><?php echo esc_html( $d->format( 'd' ) ); ?></span>
-						<span class="licinio-timeline-card-month"><?php echo esc_html( $d->format( 'M' ) ); ?></span>
-						<span class="licinio-timeline-card-weekday"><?php echo esc_html( $d->format( 'D' ) ); ?></span>
+						<span class="licinio-timeline-card-month"><?php echo esc_html( wp_date( 'M', $d->getTimestamp(), $d->getTimezone() ) ); ?></span>
+						<span class="licinio-timeline-card-weekday"><?php echo esc_html( wp_date( 'D', $d->getTimestamp(), $d->getTimezone() ) ); ?></span>
 					</time>
 
 					<div class="licinio-timeline-card-body">

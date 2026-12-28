@@ -16,26 +16,28 @@ defined( 'ABSPATH' ) || exit;
  *   booking form is submitted, respecting _licinio_event_max_attendees.
  */
 class CF7Integration {
+	public function __construct(private EditorInput $input, private EventFields $fields) {}
+
 
 	/**
 	 * Hook into WordPress and Contact Form 7.
 	 */
-	public static function init(): void {
+	public function init(): void {
 		// --- Admin: metabox for CF7 form selection & max attendees ---
-		add_action('add_meta_boxes', [self::class, 'add_meta_boxes']);
-		add_action('save_post_licinio_event', [self::class, 'save_meta']);
+		add_action('add_meta_boxes', [$this, 'add_meta_boxes']);
+		add_action('save_post_licinio_event', [$this, 'save_meta']);
 
 		// --- Register CF7 form tags [licinio_event_title] & [licinio_event_date] ---
-		add_action('wpcf7_init', [self::class, 'add_form_tags']);
+		add_action('wpcf7_init', [$this, 'add_form_tags']);
 
 		// --- Register CF7 special mail-tags ---
-		add_filter('wpcf7_special_mail_tags', [self::class, 'special_mail_tags'], 10, 4);
+		add_filter('wpcf7_special_mail_tags', [$this, 'special_mail_tags'], 10, 4);
 
 		// --- Inject event ID as a hidden field when the form renders on event pages ---
-		add_filter('wpcf7_form_hidden_fields', [self::class, 'add_event_id_hidden_field']);
+		add_filter('wpcf7_form_hidden_fields', [$this, 'add_event_id_hidden_field']);
 
 		// --- Frontend: append CF7 booking form to single-event content ---
-		add_filter('the_content', [self::class, 'append_booking_form']);
+		add_filter('the_content', [$this, 'append_booking_form']);
 
 		// --- Decrement slots on successful CF7 submission ---
 		add_action('wpcf7_mail_sent', [self::class, 'handle_submission']);
@@ -48,11 +50,11 @@ class CF7Integration {
 	/**
 	 * Add the Booking metabox to the licinio_event editor (side column).
 	 */
-	public static function add_meta_boxes(): void {
+	public function add_meta_boxes(): void {
 		add_meta_box(
 			'licinio_event_booking_metabox',
 			__('Event Booking', 'licinio-event-calendar'),
-			[self::class, 'render_metabox'],
+			[$this, 'render_metabox'],
 			'licinio_event',
 			'side',
 			'default'
@@ -64,7 +66,7 @@ class CF7Integration {
 	 *
 	 * @param \WP_Post $post
 	 */
-	public static function render_metabox(\WP_Post $post): void {
+	public function render_metabox(\WP_Post $post): void {
 		wp_nonce_field('licinio_event_booking_metabox', 'licinio_event_booking_metabox_nonce');
 
 		$cf7_form_id   = get_post_meta($post->ID, '_licinio_event_cf7_form_id', true);
@@ -123,27 +125,20 @@ class CF7Integration {
 	 *
 	 * @param int $post_id
 	 */
-	public static function save_meta(int $post_id): void {
-		if (! isset($_POST['licinio_event_booking_metabox_nonce'])
-			|| ! wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['licinio_event_booking_metabox_nonce'])), 'licinio_event_booking_metabox')) {
+	public function save_meta(int $post_id): void {
+		if (!$this->input->authorized($post_id, 'licinio_event_booking_metabox')) {
 			return;
 		}
 
-		if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
-			return;
-		}
-
-		if (! current_user_can('edit_post', $post_id)) {
-			return;
-		}
-
-		if (isset($_POST['licinio_event_cf7_form_id'])) {
-			$cf7_id = absint(wp_unslash($_POST['licinio_event_cf7_form_id']));
+		$value = $this->input->value('licinio_event_cf7_form_id');
+		if (null !== $value) {
+			$cf7_id = absint($value);
 			update_post_meta($post_id, '_licinio_event_cf7_form_id', $cf7_id > 0 ? $cf7_id : '');
 		}
 
-		if (isset($_POST['licinio_event_max_attendees'])) {
-			$max = absint(wp_unslash($_POST['licinio_event_max_attendees']));
+		$value = $this->input->value('licinio_event_max_attendees');
+		if (null !== $value) {
+			$max = absint($value);
 			update_post_meta($post_id, '_licinio_event_max_attendees', $max > 0 ? $max : '');
 		}
 	}
@@ -158,12 +153,12 @@ class CF7Integration {
 	 * These can be used as form fields (hidden or text) inside CF7 form
 	 * templates and are automatically populated with the current event's data.
 	 */
-	public static function add_form_tags(): void {
+	public function add_form_tags(): void {
 		if (! function_exists('wpcf7_add_form_tag')) {
 			return;
 		}
 
-		wpcf7_add_form_tag(['licinio_event_title', 'licinio_event_date'], [self::class, 'render_form_tag'], [
+		wpcf7_add_form_tag(['licinio_event_title', 'licinio_event_date'], [$this, 'render_form_tag'], [
 			'name-attr' => true,
 		]);
 	}
@@ -176,7 +171,7 @@ class CF7Integration {
 	 * @param \WPCF7_FormTag $tag
 	 * @return string
 	 */
-	public static function render_form_tag($tag): string {
+	public function render_form_tag($tag): string {
 		if (empty($tag->name)) {
 			return '';
 		}
@@ -190,9 +185,9 @@ class CF7Integration {
 		if ('licinio_event_title' === $tag->name) {
 			$value = get_the_title($event_id);
 		} elseif ('licinio_event_date' === $tag->name) {
-			$start = get_post_meta($event_id, '_licinio_event_start_date', true);
-			if ($start) {
-				$value = wp_date(get_option('date_format'), (int) $start);
+			$start = $this->fields->get_event_start_timestamp($event_id);
+			if (null !== $start) {
+				$value = wp_date(get_option('date_format'), $start);
 			}
 		}
 
@@ -218,7 +213,7 @@ class CF7Integration {
 	 * @param mixed        $mail_tag    The mail-tag object (CF7 5.9+).
 	 * @return string
 	 */
-	public static function special_mail_tags($replacement, string $tag, bool $html, $mail_tag = null): string {
+	public function special_mail_tags($replacement, string $tag, bool $html, $mail_tag = null): string {
 		if (! in_array($tag, ['licinio_event_title', 'licinio_event_date'], true)) {
 			return $replacement;
 		}
@@ -231,9 +226,9 @@ class CF7Integration {
 		if ('licinio_event_title' === $tag) {
 			$replacement = get_the_title($event_id);
 		} elseif ('licinio_event_date' === $tag) {
-			$start = get_post_meta($event_id, '_licinio_event_start_date', true);
-			if ($start) {
-				$replacement = wp_date(get_option('date_format'), (int) $start);
+			$start = $this->fields->get_event_start_timestamp($event_id);
+			if (null !== $start) {
+				$replacement = wp_date(get_option('date_format'), $start);
 			}
 		}
 
@@ -254,7 +249,7 @@ class CF7Integration {
 	 * @param array $fields Associative array of hidden field name => value.
 	 * @return array
 	 */
-	public static function add_event_id_hidden_field(array $fields): array {
+	public function add_event_id_hidden_field(array $fields): array {
 		$post_id = get_the_ID();
 		if ($post_id && 'licinio_event' === get_post_type($post_id)) {
 			$fields['_licinio_event_id'] = (string) $post_id;
@@ -272,8 +267,8 @@ class CF7Integration {
 	 * @param string $content The post content.
 	 * @return string
 	 */
-	public static function append_booking_form(string $content): string {
-		if (! is_singular('licinio_event') || ! in_the_loop() || ! is_main_query()) {
+	public function append_booking_form(string $content): string {
+		if (! function_exists('wpcf7_contact_form') || ! is_singular('licinio_event') || ! in_the_loop() || ! is_main_query()) {
 			return $content;
 		}
 
@@ -380,11 +375,12 @@ class CF7Integration {
 		// this only reads which event the form sits on, and the ID must belong
 		// to an licinio_event post to be used.
 		// phpcs:disable WordPress.Security.NonceVerification.Missing
-		if (! empty($_POST['_licinio_event_id'])) {
-			$id = absint(wp_unslash($_POST['_licinio_event_id']));
-			if ('licinio_event' === get_post_type($id)) {
-				return $id;
-			}
+		if (isset($_POST['_licinio_event_id'])) {
+			$raw = $_POST['_licinio_event_id'];
+			$id = is_scalar($raw) && ctype_digit((string) $raw) ? (int) $raw : 0;
+			$event = $id ? get_post($id) : null;
+			return $event && 'licinio_event' === $event->post_type && is_post_publicly_viewable($event)
+				&& '' === $event->post_password ? $id : null;
 		}
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 

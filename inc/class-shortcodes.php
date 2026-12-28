@@ -4,49 +4,48 @@ namespace LicinioEventCalendar;
 
 defined( 'ABSPATH' ) || exit;
 
-/** Backwards-compatible shortcode wrappers for every public layout. */
-class Shortcodes {
+/** Shortcode adapters for every public layout. */
+final readonly class Shortcodes {
+	public function __construct(private BlockRenderer $renderer) {}
 
-	public static function init(): void {
-		add_shortcode('licinio_calendar', [self::class, 'calendar']);
-		add_shortcode('licinio_event_list', [self::class, 'event_list']);
-		add_shortcode('licinio_category_view', [self::class, 'category_view']);
-		add_shortcode('licinio_event_category_view', [self::class, 'category_view']);
-		add_shortcode('licinio_timeline', [self::class, 'timeline']);
-		add_shortcode('licinio_event_timeline', [self::class, 'timeline']);
+	public function register_hooks(): void {
+		add_shortcode('licinio_calendar', [$this, 'calendar']);
+		add_shortcode('licinio_event_list', [$this, 'event_list']);
+		add_shortcode('licinio_category_view', [$this, 'category_view']);
+		add_shortcode('licinio_timeline', [$this, 'timeline']);
 	}
 
-	private static function common_atts(array $atts, array $defaults): array {
+	private function common_atts(array $atts, array $defaults): array {
 		return shortcode_atts($defaults, $atts, 'licinio_calendar');
 	}
 
-	public static function calendar($atts = []): string {
-		return render_block_calendar(self::common_atts((array) $atts, [
+	public function calendar($atts = []): string {
+		return $this->renderer->calendar($this->common_atts((array) $atts, [
 			'category' => '', 'period' => 'week', 'post_type' => '',
 			'max_events' => 10, 'view_mode' => 'calendar',
 		]));
 	}
 
-	public static function event_list($atts = []): string {
-		$attributes = self::common_atts((array) $atts, [
+	public function event_list($atts = []): string {
+		$attributes = $this->common_atts((array) $atts, [
 			'category' => '', 'period' => 'month', 'post_type' => '',
 			'max_events' => 10, 'limit' => 10,
 			'show_thumbnails' => 'true', 'view_mode' => 'list',
 		]);
 		$attributes['show_thumbnails'] = ! in_array(strtolower((string) $attributes['show_thumbnails']), ['0', 'false', 'no'], true);
 		$attributes['limit'] = max(1, (int) $attributes['limit']);
-		return render_block_event_list($attributes);
+		return $this->renderer->event_list($attributes);
 	}
 
-	public static function category_view($atts = []): string {
-		return render_block_category_view(self::common_atts((array) $atts, [
+	public function category_view($atts = []): string {
+		return $this->renderer->category_view($this->common_atts((array) $atts, [
 			'category' => '', 'period' => 'month', 'post_type' => '',
 			'max_events' => 10, 'view_mode' => 'category',
 		]));
 	}
 
-	public static function timeline($atts = []): string {
-		return render_block_timeline(self::common_atts((array) $atts, [
+	public function timeline($atts = []): string {
+		return $this->renderer->timeline($this->common_atts((array) $atts, [
 			'category' => '', 'period' => 'year', 'post_type' => '',
 			'max_events' => 20, 'view_mode' => 'timeline',
 		]));

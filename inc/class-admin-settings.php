@@ -13,6 +13,8 @@ defined( 'ABSPATH' ) || exit;
  * 'licinio_calendar_settings' option.
  */
 class AdminSettings {
+	public function __construct(private EventFields $fields) {}
+
 
 	/**
 	 * Option name used by register_setting / get_option.
@@ -22,59 +24,44 @@ class AdminSettings {
 	/**
 	 * Hook into WordPress.
 	 */
-	public static function init(): void {
-		add_action( 'admin_menu', [ self::class, 'add_settings_page' ] );
-		add_action( 'admin_init', [ self::class, 'register_settings' ] );
-	}
-
-	/**
-	 * Return the factory defaults.
-	 *
-	 * @return array<string, mixed>
-	 */
-	public static function get_defaults(): array {
-		return [
-			'default_view'        => 'month',
-			'default_timezone'    => get_site_timezone_identifier(),
-			'cf7_fallback_id'     => 0,
-			'max_events_per_page' => 10,
-			'color_scheme'        => 'light',
-		];
+	public function init(): void {
+		add_action( 'admin_menu', [ $this, 'add_settings_page' ] );
+		add_action( 'admin_init', [ $this, 'register_settings' ] );
 	}
 
 	/**
 	 * Add the settings page under Settings > Licinio Event Calendar.
 	 */
-	public static function add_settings_page(): void {
+	public function add_settings_page(): void {
 		add_options_page(
 			__( 'Licinio Event Calendar Settings', 'licinio-event-calendar' ),
 			__( 'Licinio Event Calendar', 'licinio-event-calendar' ),
 			'manage_options',
 			'licinio-event-calendar-settings',
-			[ self::class, 'render_settings_page' ]
+			[ $this, 'render_settings_page' ]
 		);
 	}
 
 	/**
 	 * Register settings, sections and fields.
 	 */
-	public static function register_settings(): void {
+	public function register_settings(): void {
 		register_setting( 'licinio_calendar_settings_group', self::OPTION_NAME, [
-			'sanitize_callback' => [ self::class, 'sanitize_settings' ],
-			'default'           => self::get_defaults(),
+			'sanitize_callback' => [ $this, 'sanitize_settings' ],
+			'default'           => $this->fields->defaults(),
 		] );
 
 		add_settings_section(
 			'licinio_calendar_main_section',
 			__( 'Global Defaults', 'licinio-event-calendar' ),
-			[ self::class, 'render_section_intro' ],
+			[ $this, 'render_section_intro' ],
 			'licinio-event-calendar-settings'
 		);
 
 		add_settings_field(
 			'default_view',
 			__( 'Default Calendar View', 'licinio-event-calendar' ),
-			[ self::class, 'field_default_view' ],
+			[ $this, 'field_default_view' ],
 			'licinio-event-calendar-settings',
 			'licinio_calendar_main_section'
 		);
@@ -82,7 +69,7 @@ class AdminSettings {
 		add_settings_field(
 			'default_timezone',
 			__( 'Default Timezone', 'licinio-event-calendar' ),
-			[ self::class, 'field_default_timezone' ],
+			[ $this, 'field_default_timezone' ],
 			'licinio-event-calendar-settings',
 			'licinio_calendar_main_section'
 		);
@@ -90,7 +77,7 @@ class AdminSettings {
 		add_settings_field(
 			'cf7_fallback_id',
 			__( 'CF7 Form Fallback ID', 'licinio-event-calendar' ),
-			[ self::class, 'field_cf7_fallback_id' ],
+			[ $this, 'field_cf7_fallback_id' ],
 			'licinio-event-calendar-settings',
 			'licinio_calendar_main_section'
 		);
@@ -98,7 +85,7 @@ class AdminSettings {
 		add_settings_field(
 			'max_events_per_page',
 			__( 'Max Events Per Page', 'licinio-event-calendar' ),
-			[ self::class, 'field_max_events_per_page' ],
+			[ $this, 'field_max_events_per_page' ],
 			'licinio-event-calendar-settings',
 			'licinio_calendar_main_section'
 		);
@@ -106,7 +93,7 @@ class AdminSettings {
 		add_settings_field(
 			'color_scheme',
 			__( 'Color Scheme', 'licinio-event-calendar' ),
-			[ self::class, 'field_color_scheme' ],
+			[ $this, 'field_color_scheme' ],
 			'licinio-event-calendar-settings',
 			'licinio_calendar_main_section'
 		);
@@ -118,8 +105,8 @@ class AdminSettings {
 	 * @param  mixed $input Raw POST data.
 	 * @return array<string, mixed>
 	 */
-	public static function sanitize_settings( $input ): array {
-		$output = self::get_defaults();
+	public function sanitize_settings( $input ): array {
+		$output = $this->fields->defaults();
 
 		if ( is_array( $input ) ) {
 			// Default view.
@@ -157,7 +144,7 @@ class AdminSettings {
 	/**
 	 * Render the settings page wrapper.
 	 */
-	public static function render_settings_page(): void {
+	public function render_settings_page(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
@@ -178,15 +165,15 @@ class AdminSettings {
 	/**
 	 * Intro text for the main settings section.
 	 */
-	public static function render_section_intro(): void {
+	public function render_section_intro(): void {
 		echo '<p>' . esc_html__( 'These values are used as fallbacks when a block does not specify the corresponding attribute.', 'licinio-event-calendar' ) . '</p>';
 	}
 
 	/**
 	 * Field: Default Calendar View (month / week / list).
 	 */
-	public static function field_default_view(): void {
-		$options = get_option( self::OPTION_NAME, self::get_defaults() );
+	public function field_default_view(): void {
+		$options = get_option( self::OPTION_NAME, $this->fields->defaults() );
 		$current = $options['default_view'] ?? 'month';
 		?>
 		<select name="<?php echo esc_attr( self::OPTION_NAME ); ?>[default_view]">
@@ -200,9 +187,9 @@ class AdminSettings {
 	/**
 	 * Field: Default Timezone selector.
 	 */
-	public static function field_default_timezone(): void {
-		$options = get_option( self::OPTION_NAME, self::get_defaults() );
-		$current = $options['default_timezone'] ?? get_site_timezone_identifier();
+	public function field_default_timezone(): void {
+		$options = get_option( self::OPTION_NAME, $this->fields->defaults() );
+		$current = $options['default_timezone'] ?? $this->fields->get_site_timezone_identifier();
 		?>
 		<select name="<?php echo esc_attr( self::OPTION_NAME ); ?>[default_timezone]">
 			<?php foreach ( timezone_identifiers_list() as $tz ) : ?>
@@ -217,8 +204,8 @@ class AdminSettings {
 	/**
 	 * Field: CF7 Form Fallback ID.
 	 */
-	public static function field_cf7_fallback_id(): void {
-		$options = get_option( self::OPTION_NAME, self::get_defaults() );
+	public function field_cf7_fallback_id(): void {
+		$options = get_option( self::OPTION_NAME, $this->fields->defaults() );
 		$value   = $options['cf7_fallback_id'] ?? 0;
 		?>
 		<input
@@ -237,8 +224,8 @@ class AdminSettings {
 	/**
 	 * Field: Max Events Per Page.
 	 */
-	public static function field_max_events_per_page(): void {
-		$options = get_option( self::OPTION_NAME, self::get_defaults() );
+	public function field_max_events_per_page(): void {
+		$options = get_option( self::OPTION_NAME, $this->fields->defaults() );
 		$value   = $options['max_events_per_page'] ?? 10;
 		?>
 		<input
@@ -254,8 +241,8 @@ class AdminSettings {
 	/**
 	 * Field: Color Scheme (light / dark / blue).
 	 */
-	public static function field_color_scheme(): void {
-		$options = get_option( self::OPTION_NAME, self::get_defaults() );
+	public function field_color_scheme(): void {
+		$options = get_option( self::OPTION_NAME, $this->fields->defaults() );
 		$current = $options['color_scheme'] ?? 'light';
 		?>
 		<select name="<?php echo esc_attr( self::OPTION_NAME ); ?>[color_scheme]">

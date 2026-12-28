@@ -13,12 +13,14 @@ defined( 'ABSPATH' ) || exit;
  * @package LicinioEventCalendar
  */
 class RestApi {
+	public function __construct(private EventQuery $query, private EventFields $fields) {}
+
 
 	/**
 	 * Hook into WordPress.
 	 */
-	public static function init(): void {
-		add_action('rest_api_init', [self::class, 'register_routes']);
+	public function init(): void {
+		add_action('rest_api_init', [$this, 'register_routes']);
 	}
 
 	/**
@@ -27,10 +29,10 @@ class RestApi {
 	 * - GET /licinio-event-calendar/v1/events        – list of events (public)
 	 * - GET /licinio-event-calendar/v1/events/{id}    – single event detail (public)
 	 */
-	public static function register_routes(): void {
+	public function register_routes(): void {
 		register_rest_route('licinio-event-calendar/v1', '/events', [
 			'methods'             => 'GET',
-			'callback'            => [self::class, 'get_events'],
+			'callback'            => [$this, 'get_events'],
 			'permission_callback' => '__return_true',
 			'args'                => [
 				'category' => [
@@ -68,7 +70,7 @@ class RestApi {
 
 		register_rest_route('licinio-event-calendar/v1', '/events/(?P<id>\d+)', [
 			'methods'             => 'GET',
-			'callback'            => [self::class, 'get_event'],
+			'callback'            => [$this, 'get_event'],
 			'permission_callback' => '__return_true',
 			'args'                => [
 				'id' => [
@@ -88,7 +90,7 @@ class RestApi {
 	 * @param \WP_REST_Request $request
 	 * @return \WP_REST_Response
 	 */
-	public static function get_events(\WP_REST_Request $request): \WP_REST_Response {
+	public function get_events(\WP_REST_Request $request): \WP_REST_Response {
 		$category    = $request->get_param('category') ?? '';
 		$start_date  = $request->get_param('start_date') ?? $request->get_param('start') ?? '';
 		$end_date    = $request->get_param('end_date') ?? $request->get_param('end') ?? '';
@@ -97,48 +99,15 @@ class RestApi {
 		$include_full = $request->get_param('include_full'); // null = include all, bool = filter
 		$period      = $request->get_param('period') ?? '';
 
-		// This endpoint is public, so only public post types may be queried.
-		$args = [
-			'post_status'    => 'publish',
-			'posts_per_page' => -1,
-			'post_type'      => sanitize_event_post_types( $post_type ),
-			'meta_query'     => get_event_date_meta_query(), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-		];
-
-		// Category / taxonomy filter.
-		if ( ! empty( $category ) ) {
-			$term_slugs = array_map( 'trim', explode( ',', $category ) );
-			$term_slugs = array_filter( $term_slugs );
-			if ( ! empty( $term_slugs ) ) {
-				$tax_query_terms = [];
-				$taxonomies      = get_taxonomies( [ 'public' => true ], 'names' );
-				foreach ( $term_slugs as $slug ) {
-					foreach ( $taxonomies as $tax ) {
-						$term = get_term_by( 'slug', $slug, $tax );
-						if ( $term ) {
-							$tax_query_terms[] = [
-								'taxonomy' => $tax,
-								'field'    => 'slug',
-								'terms'    => $slug,
-							];
-							break;
-						}
-					}
-				}
-				if ( ! empty( $tax_query_terms ) ) {
-					$tax_query_terms['relation'] = 'OR';
-					$args['tax_query']           = $tax_query_terms;
-				}
-			}
+		if ( ! is_string( $category ) || strlen( $category ) > 2048 || substr_count( $category, ',' ) >= 50 || ! is_string( $post_type ) ) {
+			return new \WP_REST_Response( [ 'code' => 'invalid_filter' ], 400 );
 		}
-
-		$query  = new \WP_Query( $args );
 		$events = [];
 
 		// Start-date meta keys in priority order (matches get_event_posts).
-		$start_keys = get_event_start_meta_keys();
+		$start_keys = $this->fields->get_event_start_meta_keys();
 		// End-date meta keys in priority order.
-		$end_keys   = get_event_end_meta_keys();
+		$end_keys   = $this->fields->get_event_end_meta_keys();
 
 		// Resolve date range for server-side filtering.
 		$range_start = 0;
@@ -146,7 +115,7 @@ class RestApi {
 
 		if ( ! empty( $start_date ) ) {
 			try {
-				$dt = new \DateTime( $start_date );
+				$dt = new \DateTime( $start_date, wp_timezone() );
 				$range_start = $dt->getTimestamp();
 			} catch ( \Exception $e ) {
 				$range_start = 0;
@@ -155,7 +124,7 @@ class RestApi {
 
 		if ( ! empty( $end_date ) ) {
 			try {
-				$dt = new \DateTime( $end_date );
+				$dt = new \DateTime( $end_date, wp_timezone() );
 				$range_end = $dt->getTimestamp();
 			} catch ( \Exception $e ) {
 				$range_end = 0;
@@ -163,7 +132,7 @@ class RestApi {
 		} elseif ( ! empty( $period ) && empty( $end_date ) ) {
 			// Fallback to period-based range when end_date is not given.
 			try {
-				$dt = new \DateTime( ! empty( $start_date ) ? $start_date : 'Now' );
+				$dt = new \DateTime( ! empty( $start_date ) ? $start_date : 'Now', wp_timezone() );
 			} catch ( \Exception $e ) {
 				$dt = new \DateTime( 'Now' );
 			}
@@ -192,86 +161,46 @@ class RestApi {
 			$range_end = $dt->getTimestamp();
 		}
 
-		foreach ( $query->posts as $post ) {
-			// Resolve start date.
-			$start_val = '';
-			foreach ( $start_keys as $key ) {
-				$val = get_post_meta( $post->ID, $key, true );
-				if ( ! empty( $val ) ) {
-					$start_val = $val;
-					break;
-				}
-			}
-			if ( empty( $start_val ) ) {
-				continue;
-			}
-
-			// Resolve end date.
-			$end_val = '';
-			foreach ( $end_keys as $key ) {
-				$val = get_post_meta( $post->ID, $key, true );
-				if ( ! empty( $val ) ) {
-					$end_val = $val;
-					break;
-				}
-			}
-
-			$start_ts = event_date_to_timestamp($start_val);
-			$end_ts   = event_date_to_timestamp($end_val);
+		foreach ( $this->query->published( $post_type, $category ) as $post ) {
+			$start_val = $this->fields->get_event_date_value( $post->ID, $start_keys );
+			$end_val   = $this->fields->get_event_date_value( $post->ID, $end_keys );
+			$start_ts = $this->fields->event_date_to_timestamp($start_val);
+			$end_ts   = $this->fields->event_date_to_timestamp($end_val);
 			if (null === $start_ts) continue;
 
 			// Apply date-range filtering when a range is set.
 			if ( $range_start > 0 || $range_end > 0 ) {
-				$in_range = false;
-
-				if ( null !== $end_ts ) {
-					// Event spans from before/at range start into range.
-					if ( $start_ts <= $range_start && $end_ts >= $range_start && $end_ts <= $range_end ) {
-						$in_range = true;
-					}
-					// Event starts and ends within range.
-					if ( $start_ts >= $range_start && $end_ts <= $range_end && $end_ts >= $range_start ) {
-						$in_range = true;
-					}
-					// Event starts within range and ends after range end.
-					if ( $start_ts >= $range_start && $start_ts <= $range_end && $end_ts >= $range_end ) {
-						$in_range = true;
-					}
-				} else {
-					// Single-day event starting within range.
-					if ( $start_ts >= $range_start && $start_ts < $range_end ) {
-						$in_range = true;
-					}
-				}
+				$in_range = ( ! $range_end || $start_ts < $range_end )
+					&& ( ! $range_start || ( null !== $end_ts ? $end_ts >= $range_start : $start_ts >= $range_start ) );
 
 				if ( ! $in_range ) {
 					continue;
 				}
 			}
 
-			$is_full = is_event_full( $post->ID );
+			$is_full = $this->fields->is_event_full( $post->ID );
 
 			// Optionally exclude fully-booked events.
 			if ( false === $include_full && $is_full ) {
 				continue;
 			}
 
-			$date = new \DateTime();
+			$date = new \DateTime('now', new \DateTimeZone($this->fields->get_calendar_timezone()));
 			$date->setTimestamp( $start_ts );
 
 			$event = [
 				'id'      => (int) $post->ID,
 				'title'   => $post->post_title,
-				'start'   => $date->format( 'Y-m-d\TH:i:s\Z' ),
+				'start'   => $date->format( 'Y-m-d\TH:i:sP' ),
 				'url'     => get_permalink( $post->ID ),
 				'is_full' => $is_full,
 			];
 
 			if ( null !== $end_ts ) {
-				$endDate = new \DateTime();
+				$endDate = new \DateTime('now', new \DateTimeZone($this->fields->get_calendar_timezone()));
 				$endDate->setTimestamp( $end_ts );
 				$endDate->modify( '+1 day' );
-				$event['end'] = $endDate->format( 'Y-m-d\TH:i:s\Z' );
+				$event['end'] = $endDate->format( 'Y-m-d\TH:i:sP' );
 			}
 
 			$events[] = $event;
@@ -292,43 +221,25 @@ class RestApi {
 	 * @param \WP_REST_Request $request
 	 * @return \WP_REST_Response
 	 */
-	public static function get_event( \WP_REST_Request $request ): \WP_REST_Response {
+	public function get_event( \WP_REST_Request $request ): \WP_REST_Response {
 		$post_id = (int) $request->get_param( 'id' );
 		$post    = get_post( $post_id );
 
 		// Public endpoint: never return content that is not publicly viewable.
-		if ( ! $post || 'publish' !== $post->post_status || ! is_post_publicly_viewable( $post ) || '' !== $post->post_password ) {
+		if ( $post_id < 1 || ! $post || 'publish' !== $post->post_status || ! is_post_publicly_viewable( $post ) || '' !== $post->post_password ) {
 			return new \WP_REST_Response( [
 				'code'    => 'not_found',
 				'message' => __( 'Event not found.', 'licinio-event-calendar' ),
 			], 404 );
 		}
 
-		// Resolve start date.
-		$start_keys = get_event_start_meta_keys();
-		$start_val  = '';
-		foreach ( $start_keys as $key ) {
-			$val = get_post_meta( $post->ID, $key, true );
-			if ( ! empty( $val ) ) {
-				$start_val = $val;
-				break;
-			}
+		$start_val = $this->fields->get_event_date_value( $post->ID, $this->fields->get_event_start_meta_keys() );
+		$end_val   = $this->fields->get_event_date_value( $post->ID, $this->fields->get_event_end_meta_keys() );
+		$start_timestamp = $this->fields->event_date_to_timestamp($start_val);
+		if (null === $start_timestamp) {
+			return new \WP_REST_Response( [ 'code' => 'not_found', 'message' => __( 'Event not found.', 'licinio-event-calendar' ) ], 404 );
 		}
-
-		// Resolve end date.
-		$end_keys = get_event_end_meta_keys();
-		$end_val  = '';
-		foreach ( $end_keys as $key ) {
-			$val = get_post_meta( $post->ID, $key, true );
-			if ( ! empty( $val ) ) {
-				$end_val = $val;
-				break;
-			}
-		}
-
-		$start_timestamp = event_date_to_timestamp($start_val);
-		if (null === $start_timestamp) return new \WP_REST_Response( [ 'code' => 'invalid_event_date', 'message' => __( 'Event date is invalid.', 'licinio-event-calendar' ) ], 500 );
-		$date = new \DateTime();
+		$date = new \DateTime('now', new \DateTimeZone($this->fields->get_calendar_timezone()));
 		$date->setTimestamp( $start_timestamp );
 
 		$event = [
@@ -336,21 +247,21 @@ class RestApi {
 			'title'           => $post->post_title,
 			'content'         => apply_filters( 'the_content', $post->post_content ),
 			'excerpt'         => get_the_excerpt( $post ),
-			'start'           => $date->format( 'Y-m-d\TH:i:s\Z' ),
+			'start'           => $date->format( 'Y-m-d\TH:i:sP' ),
 			'url'             => get_permalink( $post->ID ),
-			'is_full'         => is_event_full( $post->ID ),
-			'poster_url'      => get_event_poster_url( $post->ID, 'full' ),
-			'available_slots' => get_available_slots( $post->ID ),
+			'is_full'         => $this->fields->is_event_full( $post->ID ),
+			'poster_url'      => $this->fields->get_event_poster_url( $post->ID, 'full' ),
+			'available_slots' => $this->fields->get_available_slots( $post->ID ),
 			'max_attendees'   => (int) get_post_meta( $post->ID, '_licinio_event_max_attendees', true ),
 			'location'        => get_post_meta( $post->ID, '_licinio_event_location', true ),
 		];
 
 		if ( ! empty( $end_val ) ) {
-			$endDate = new \DateTime();
-			$end_timestamp = event_date_to_timestamp($end_val);
+			$endDate = new \DateTime('now', new \DateTimeZone($this->fields->get_calendar_timezone()));
+			$end_timestamp = $this->fields->event_date_to_timestamp($end_val);
 			$endDate->setTimestamp( null === $end_timestamp ? $start_timestamp : $end_timestamp );
 			$endDate->modify( '+1 day' );
-			$event['end'] = $endDate->format( 'Y-m-d\TH:i:s\Z' );
+			$event['end'] = $endDate->format( 'Y-m-d\TH:i:sP' );
 		}
 
 		return new \WP_REST_Response( $event, 200 );
